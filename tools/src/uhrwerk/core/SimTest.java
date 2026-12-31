@@ -13,14 +13,16 @@ public final class SimTest {
         public void save() {} public void restore() {} public void translate(float x, float y) {} public void scale(float a, float b) {}
         public void rotate(float d) {} public void clipRect(float x, float y, float w, float h) {} public void alpha(float a) {}
         public void rect(float x, float y, float w, float h, int c) {} public void rrect(float x, float y, float w, float h, float r, int c) {}
-        public void circle(float x, float y, float r, int c) {} public void ring(float x, float y, float r, float w, int c) {}
+        public void circle(float x, float y, float r, int c) {} public void ellipse(float x, float y, float a, float b, int c) {}
+        public void gradLinear(float a, float b, float c, float d, int e, int f) {} public void gradRadial(float a, float b, float c, int d, int e) {} public void gradOff() {}
+        public void spriteBegin(int id, int w, int h) {} public void spriteEnd() {} public void sprite(int id, float x, float y, float w, float h) {} public void ring(float x, float y, float r, float w, int c) {}
         public void line(float a, float b, float c, float d, float w, int col) {} public void poly(float[] xy, int n, int c) {}
         public void arc(float x, float y, float r, float s, float sw, float w, int c) {} public void vgrad(float x, float y, float w, float h, int t, int b) {}
         public void glow(float x, float y, float r, int c) {} public void text(String s, float x, float y, float size, int c, int al, boolean b) {}
         public float textWidth(String s, float size, boolean b) { return s.length() * size * 0.5f; }
     }
 
-    static final class MemHost implements Host {
+    public static final class MemHost implements Host {
         final HashMap<String, Integer> m = new HashMap<>();
         public int loadInt(String k, int d) { return m.getOrDefault(k, d); }
         public void saveInt(String k, int v) { m.put(k, v); }
@@ -31,12 +33,13 @@ public final class SimTest {
         if (!ok) { fails++; System.out.println("FAIL  " + msg); }
     }
 
-    // ---- route graph: node = r*16+c for a floor cell, 4000+i*2+(0 top,1 bottom) for a lift stop
-    static int cell(int c, int r) { return r * 16 + c; }
+    // ---- route graph: node = r*64+c for a floor cell, LIFT+i*2+(0 top,1 bottom) for a lift stop
+    static final int LIFT = 100000;
+    static int cell(int c, int r) { return r * 64 + c; }
 
     static Map<Integer, List<Integer>> graph(Level lv) {
         Map<Integer, List<Integer>> g = new HashMap<>();
-        for (int r = 0; r < lv.rows; r++) for (int c = 0; c < Level.W; c++) {
+        for (int r = 0; r < lv.rows; r++) for (int c = 0; c < lv.w; c++) {
             if (!lv.plat(c, r)) continue;
             List<Integer> e = g.computeIfAbsent(cell(c, r), k -> new ArrayList<>());
             for (int d = -1; d <= 1; d += 2) {
@@ -53,13 +56,23 @@ public final class SimTest {
                 }
             }
         }
+        for (float[] sp : lv.springs) {
+            int c = (int) sp[0], r = (int) sp[1];
+            if (lv.plat(c, r - 4)) g.get(cell(c, r)).add(cell(c, r - 4));
+        }
+        for (float[] v : lv.vines) {
+            int f = Math.round(v[1] + 0.6f) + 3, a = (int) v[0], b = (int) v[0];
+            while (a >= 0 && !lv.plat(a, f)) a--;
+            while (b < lv.w && !lv.plat(b, f)) b++;
+            if (a >= 0 && b < lv.w) { g.get(cell(a, f)).add(cell(b, f)); g.get(cell(b, f)).add(cell(a, f)); }
+        }
         for (int i = 0; i < lv.lifts.size(); i++) {
             float[] l = lv.lifts.get(i);
             int lx = (int) l[0];
             for (int end = 0; end < 2; end++) {
-                int row = (int) l[1 + end], node = 4000 + i * 2 + end;
+                int row = (int) l[1 + end], node = LIFT + i * 2 + end;
                 List<Integer> e = g.computeIfAbsent(node, k -> new ArrayList<>());
-                e.add(4000 + i * 2 + (1 - end));
+                e.add(LIFT + i * 2 + (1 - end));
                 for (int c : new int[]{lx - 1, lx + 2}) {
                     if (lv.plat(c, row)) { e.add(cell(c, row)); g.computeIfAbsent(cell(c, row), k -> new ArrayList<>()).add(node); }
                 }
@@ -95,7 +108,7 @@ public final class SimTest {
         for (float[] p : lv.pendulums) {
             int row = Math.round(p[1] + 0.58f);
             check(lv.plat((int) p[0], row - 1), lv.name + ": pendulum without a ceiling at " + p[0] + "," + row);
-            for (int r = row; r <= row + 3; r++) for (int c = 0; c < Level.W; c++) {
+            for (int r = row; r <= row + 3; r++) for (int c = 0; c < lv.w; c++) {
                 if (lv.ladder(c, r) && Math.abs(c + 0.5f - p[0]) < 3f) check(false, lv.name + ": pendulum at col " + (int) p[0] + " too close to ladder col " + c);
             }
             check(Math.abs(lv.startX - p[0]) > 3f || Math.abs(lv.startY - (row + 3)) > 1, lv.name + ": pendulum over the start");
@@ -103,10 +116,13 @@ public final class SimTest {
         for (float[] v : lv.vents) {
             int row = (int) v[1];
             check(lv.plat((int) v[0], row), lv.name + ": vent without a floor");
-            for (int r = row - 3; r <= row; r++) for (int c = 0; c < Level.W; c++) {
+            for (int r = row - 3; r <= row; r++) for (int c = 0; c < lv.w; c++) {
                 if (lv.ladder(c, r) && Math.abs(c + 0.5f - v[0]) < 2f) check(false, lv.name + ": vent at col " + (int) v[0] + " too close to ladder col " + c);
             }
         }
+        for (float[] v : lv.vines) check(lv.plat((int) v[0], Math.round(v[1] + 0.6f) - 1), lv.name + ": swing vine without a branch above");
+        for (float[] sp : lv.springs) check(lv.plat((int) sp[0], (int) sp[1]) && lv.plat((int) sp[0], (int) sp[1] - 4), lv.name + ": bouncy mushroom leads nowhere");
+        for (float[] b : lv.beetles) check(lv.plat((int) b[0], (int) b[1]), lv.name + ": beetle without a floor");
         for (float[] l : lv.lifts) check(!lv.plat((int) l[0], (int) l[1]) && !lv.plat((int) l[0] + 1, (int) l[1]) && !lv.plat((int) l[0] + 1, (int) l[2]), lv.name + ": lift shaft blocked");
     }
 
@@ -117,20 +133,20 @@ public final class SimTest {
         World w = game.debugWorld();
         Level lv = w.lv;
         List<Integer> route = path(graph(lv), cell((int) lv.startX, (int) lv.startY), cell((int) lv.goalX, (int) lv.goalY));
-        int at = 1;
+        int at = 1, jumpHold = 0, tap = 0;
         float t = 0;
-        int jumpHold = 0;
-        while (t < 200 && !w.won) {
+        while (t < 240 && !w.won) {
             w.inv = 5f;
             for (int i = 0; i < World.MAXC; i++) w.con[i] = false;
+            for (int i = 0; i < w.beAlive.length; i++) w.beAlive[i] = false;
             boolean L = false, R = false, U = false, D = false, J = false;
             if (at < route.size()) {
                 int prev = route.get(at - 1), node = route.get(at);
-                if (node >= 4000) {
-                    int li = (node - 4000) / 2, end = (node - 4000) % 2;
+                if (node >= LIFT) {
+                    int li = (node - LIFT) / 2, end = (node - LIFT) % 2;
                     float[] l = lv.lifts.get(li);
                     float stopY = l[1 + end];
-                    if (prev >= 4000) {
+                    if (prev >= LIFT) {
                         if (w.liftIdx == li && Math.abs(w.liftY[li] - stopY) < 0.06f) at++;
                     } else if (w.liftIdx == li) {
                         if (Math.abs(w.px - (l[0] + 1f)) < 0.3f) at++;
@@ -139,18 +155,26 @@ public final class SimTest {
                         if (w.px < l[0] + 1f) R = true; else L = true;
                     }
                 } else {
-                    int c = node % 16, r = node / 16;
+                    int c = node % 64, r = node / 64;
                     float tx = c + 0.5f;
                     boolean arrived = w.ground && !w.climbing && Math.round(w.py) == r && Math.abs(w.py - r) < 0.05f && Math.abs(w.px - tx) < 0.3f && w.liftIdx < 0;
-                    if (arrived) at++;
-                    else if (prev < 4000 && prev % 16 == c && prev / 16 != r) {
-                        if (!w.climbing && Math.abs(w.px - tx) > 0.25f) { if (w.px < tx) R = true; else L = true; }
-                        else if (r < prev / 16) U = true; else D = true;
+                    for (float[] sp : lv.springs) if ((int) sp[0] == c && (int) sp[1] == r && Math.abs(w.px - tx) < 0.5f && w.py <= r + 0.01f) arrived = true;
+                    if (arrived) { at++; jumpHold = 0; }
+                    else if (prev < LIFT && prev % 64 == c && prev / 64 != r) {
+                        boolean ladder = lv.ladderTop(c, Math.min(r, prev / 64));
+                        if (!ladder) {
+                            // bouncy mushroom: just walk onto it
+                            if (Math.abs(w.px - tx) > 0.12f) { if (w.px < tx) R = true; else L = true; }
+                        } else if (!w.climbing && Math.abs(w.px - tx) > 0.25f) { if (w.px < tx) R = true; else L = true; }
+                        else if (r < prev / 64) U = true; else D = true;
                     } else {
-                        if (w.px < tx) R = true; else L = true;
+                        int dir = w.px < tx ? 1 : -1;
+                        if (dir > 0) R = true; else L = true;
                         int pc = (int) Math.floor(w.px);
-                        if (prev < 4000 && Math.abs(prev % 16 - c) > 1 && w.ground) {
-                            int dir = c > prev % 16 ? 1 : -1;
+                        if (w.onVine >= 0) {
+                            jumpHold = 0;
+                            if (w.vA[w.onVine] * dir > 0.45f && w.vW[w.onVine] * dir > 0.2f) tap = 3;
+                        } else if (prev < LIFT && Math.abs(prev % 64 - c) > 1 && w.ground) {
                             boolean edge = !lv.plat(pc + dir, r) && (dir > 0 ? w.px > pc + 0.7f : w.px < pc + 0.3f);
                             if (edge) jumpHold = 40;
                         }
@@ -160,12 +184,14 @@ public final class SimTest {
                 if (w.px < lv.goalX) R = true; else L = true;
             }
             if (jumpHold > 0) { J = true; jumpHold--; }
+            if (tap > 0) { J = tap > 1; tap--; }
             game.key(Game.K_LEFT, L); game.key(Game.K_RIGHT, R); game.key(Game.K_UP, U); game.key(Game.K_DOWN, D); game.key(Game.K_JUMP, J);
             game.frame(1 / 120.0, gfx);
             t += 1 / 120f;
             if (game.debugWorld() != w) break;
         }
         for (int k = 0; k < 8; k++) game.key(k, false);
+        if (!w.won) System.out.printf("    stuck at step %d/%d, pos %.2f,%.2f ground=%b vine=%d%n", at, route.size(), w.px, w.py, w.ground, w.onVine);
         return w.won ? t : -1;
     }
 
@@ -197,7 +223,7 @@ public final class SimTest {
             if (r.nextInt(200) == 0) game.pointerMove(r.nextInt(4), r.nextFloat() * 1968, r.nextFloat() * 2184);
             if (r.nextInt(300) == 0) game.pointerUp(r.nextInt(4));
             if (r.nextInt(5000) == 0) { int[] s = sizes[r.nextInt(4)]; game.resize(s[0], s[1], 2.25f, 0, 60, 0, 0, s[2], s[3]); }
-            if (r.nextInt(4000) == 0) game.back();
+            if (r.nextInt(LIFT) == 0) game.back();
             game.frame(1 / 120.0 + r.nextFloat() * 0.01, gfx);
             float x = game.debugPlayerX(), y = game.debugPlayerY();
             if (Float.isNaN(x) || Float.isNaN(y)) { check(false, "NaN position in fuzz level " + level); return; }

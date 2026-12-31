@@ -1,10 +1,11 @@
-# Uhrwerk – Aufstieg im Glockenturm
+# Nuri – Aufstieg ins Kronendach
 
-Eigenständiges Kletter-Plattformspiel als native Android-App, ausgelegt auf das Samsung Galaxy Z Fold7
+Eigenständiges Dschungel-Kletterspiel als native Android-App, ausgelegt auf das Samsung Galaxy Z Fold7
 (Aussendisplay, aufgeklapptes Hauptdisplay und halb geklappte Tischhaltung).
 
-Die Turmuhr steht still. Tikka klettert durch sechs Stockwerke nach oben und zieht das Uhrwerk wieder auf.
-Lose Zahnräder, Pendel und Dampfventile stehen im Weg; Saphire laden die Zeitlupe, die Unruh füllt sie ganz.
+Die Nacht will nicht enden. Nuri, ein Nasenbär, klettert durch sechs Etagen eines Urwaldriesen vom Flussufer
+bis ins Kronendach und weckt die Sonnenblüte. Im Weg: rollende Kugelasseln, Hornkäfer, Stachelfrüchte an
+Lianen und Spuckblumen. Tautropfen laden den Kolibri-Blick (Zeitlupe), die Orchidee füllt ihn ganz.
 
 Figuren, Grafik, Levels, Klänge und Melodie sind eigens für dieses Spiel entstanden. Es werden keine fremden
 Spiele-Assets verwendet. Schrift: Nunito Sans (SIL Open Font License, siehe `app/src/main/assets/fonts/OFL.txt`).
@@ -13,16 +14,22 @@ Spiele-Assets verwendet. Schrift: Nunito Sans (SIL Open Font License, siehe `app
 
 | Aktion | Touch | Tastatur / Gamepad |
 |---|---|---|
-| Laufen, Klettern | Steuerkreuz links (auch frei aufsetzbar) | Pfeile, WASD, Stick |
-| Springen | Taste rechts | Leertaste, A |
+| Laufen, Klettern, an der Liane Schwung holen | Steuerkreuz links (auch frei aufsetzbar) | Pfeile, WASD, Stick |
+| Springen, Liane loslassen | Taste rechts | Leertaste, A |
 | Zeitlupe | Uhr-Taste (ab 20 % Ladung) | E, X, B |
 | Pause | Taste oben rechts, Zurück-Geste | P, Esc, Start |
 
-## Aufbau
+Lianen greift Nuri im Sprung von selbst. Auf Hornkäfer kann sie springen, Trampolin-Pilze schleudern sie eine Etage höher.
 
-- `core/` – das Spiel in reinem Java ohne Android-Abhängigkeiten (Physik, Levels, Zeichnen, Klangsynthese)
+## Technik
+
+- `core/` – das Spiel in reinem Java ohne Android-Abhängigkeiten: Physik (Lianen als Pendel, Schwanz als
+  Seilsimulation, hüpfende Roller), Levels, Klangsynthese und die gesamte Grafik. Alle Sprites werden beim Start
+  mit Verläufen und Schattierung in Bitmaps gemalt (`Art.java`) und pro Bild nur noch platziert (`Draw.java`):
+  Himmel, ferne Berge mit Fluss, ferner Dschungel, Lichtstrahlen, Stämme, Lianen, Spielfeld mit Spiegelung im
+  Fluss, Vordergrundblätter, Schmetterlinge und Glühwürmchen in eigenen Parallax-Ebenen.
 - `app/` – Android-Hülle in Kotlin (Activity, SurfaceView mit 120 Hz, Touch, Faltgelenk, Audio, Haptik)
-- `tools/` – Tests und Vorschau für den Desktop: `./tools/test.sh`
+- `tools/` – Tests und Vorschaubilder für den Desktop: `./tools/test.sh`
 
 ## Bauen
 

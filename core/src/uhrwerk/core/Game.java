@@ -1,15 +1,15 @@
 package uhrwerk.core;
 
 /**
- * UHRWERK - Aufstieg im Glockenturm. Game states, screen layout (cover screen, unfolded, tabletop posture),
+ * NURI - Aufstieg ins Kronendach. Game states, screen layout (cover screen, unfolded, tabletop posture),
  * touch controls and HUD. The platform shell forwards input and calls frame() once per display frame.
  */
 public final class Game {
     public static final int K_LEFT = 0, K_RIGHT = 1, K_UP = 2, K_DOWN = 3, K_JUMP = 4, K_SLOW = 5, K_PAUSE = 6, K_OK = 7;
     private static final int S_TITLE = 0, S_PLAY = 1, S_PAUSE = 2, S_CLEAR = 3, S_OVER = 4, S_END = 5;
-    private static final int M_BELOW = 0, M_SIDES = 1, M_OVERLAY = 2;
+    private static final int M_BELOW = 0, M_OVERLAY = 2;
     private static final int B_START = 1, B_RESUME = 2, B_RESTART = 3, B_SOUND = 4, B_TITLE = 5, B_NEXT = 6, B_AGAIN = 7, B_LOOP = 8;
-    private static final float STEP = 1f / 120f, MIN_VIS = 9.5f, MAX_VIS = 20f;
+    private static final float STEP = 1f / 120f;
 
     public final Synth synth;
     private final Host host;
@@ -17,7 +17,8 @@ public final class Game {
     private World world;
     private World backdrop;
     private int state = S_TITLE, levelIdx, loop, best;
-    private float stateT, acc, time, camY;
+    private float stateT, acc, time, camX, camY;
+    private final Art art = new Art();
     private int tallyBonus, tallyGems;
     private boolean newBest;
 
@@ -27,7 +28,7 @@ public final class Game {
 
     // layout (pixels)
     private int w = 1080, h = 1920, inL, inT, inR, inB, hingeT = -1, hingeB = -1;
-    private float dp = 2.6f, scale, playX, playY, playW, playH, visH;
+    private float dp = 2.6f, scale, playH, visW, visH;
     private int mode;
     private float padX, padY, padR, jumpX, jumpY, jumpR, slowX, slowY, slowR, pauseX, pauseY, pauseR, hudY;
 
@@ -201,8 +202,10 @@ public final class Game {
             in.jumpPressed = false;
             in.slowPressed = false;
             synth.setTempo(1f - 0.4f * world.slowBlend);
-            float target = clampCam(world.py - visH * 0.58f, world.lv);
+            float target = clampCam(world.py - visH * 0.6f, world.lv);
             camY += (target - camY) * Math.min(1f, dt * 5f);
+            float tx = clampX(world.px - visW / 2f + world.face * 1.3f, world.lv);
+            camX += (tx - camX) * Math.min(1f, dt * 3.2f);
             if (world.gameOver) {
                 state = S_OVER; stateT = 0;
                 synth.music(false, levelIdx);
@@ -223,7 +226,8 @@ public final class Game {
         } else if (state == S_TITLE) {
             backdrop.step(dt, in);
             float span = backdrop.lv.rows - visH;
-            camY = clampCam(span * (0.5f + 0.5f * (float) Math.sin(time * 0.12f - 1.57f)), backdrop.lv);
+            camY = clampCam(span * (0.62f + 0.38f * (float) Math.sin(time * 0.1f + 1.2f)), backdrop.lv);
+            camX = clampX((backdrop.lv.w - visW) * (0.5f + 0.5f * (float) Math.sin(time * 0.07f)), backdrop.lv);
         } else if (state == S_END) {
             if (stateT > 1.4f && stateT - dt <= 1.4f) synth.play(Synth.BELL);
             if (stateT > 2.8f && stateT - dt <= 2.8f) synth.play(Synth.BELL);
@@ -231,7 +235,12 @@ public final class Game {
     }
 
     private float clampCam(float y, Level lv) {
-        return Math.max(0f, Math.min(lv.rows - visH, y));
+        return Math.max(0f, Math.min(lv.rows - visH + 1.7f, y));
+    }
+
+    private float clampX(float x, Level lv) {
+        if (lv.w <= visW) return (lv.w - visW) / 2f;
+        return Math.max(0f, Math.min(lv.w - visW, x));
     }
 
     private void saveBest(int score) {
@@ -244,7 +253,8 @@ public final class Game {
         world = new World(levels[idx], synth, host, loop);
         world.lives = lives;
         world.score = score;
-        camY = clampCam(world.py - visH * 0.58f, world.lv);
+        camY = clampCam(world.py - visH * 0.6f, world.lv);
+        camX = clampX(world.px - visW / 2f, world.lv);
         state = S_PLAY;
         stateT = 0;
         pointerCancelAll();
@@ -286,25 +296,19 @@ public final class Game {
 
     private void layout() {
         boolean tabletop = hingeT > h * 0.25f && hingeB < h * 0.75f;
-        float areaH = tabletop ? hingeT : h;
-        scale = Math.min(w / (float) Level.W, areaH / MIN_VIS);
-        visH = Math.min(areaH / scale, MAX_VIS);
-        playW = Level.W * scale;
-        playH = visH * scale;
-        playX = (w - playW) / 2f;
-        playY = 0;
         float sx0 = inL, sx1 = w - inR, sy1 = h - inB;
         float R = 74f * dp;
-        float below = sy1 - playH, side = playX - Math.max(inL, inR);
-        if (tabletop) {
-            mode = M_BELOW;
-            below = sy1 - hingeB;
-        } else if (below > R * 2.5f) mode = M_BELOW;
-        else if (side > R * 1.5f) mode = M_SIDES;
-        else mode = M_OVERLAY;
-
+        boolean tall = h > w * 1.75f;
+        float top;
+        if (tabletop) { mode = M_BELOW; playH = hingeT; top = hingeB; }
+        else if (tall) { mode = M_BELOW; playH = Math.round(h * 0.64f); top = playH; }
+        else { mode = M_OVERLAY; playH = h; top = h; }
+        // about 13 units across on wide screens, never fewer than 8.5 units high
+        scale = Math.min(Math.max(w / 13f, playH / 14.5f), playH / 8.5f);
+        visW = w / scale;
+        visH = playH / scale;
         if (mode == M_BELOW) {
-            float top = tabletop ? hingeB : playH;
+            float below = sy1 - top;
             padR = Math.min(R, below * 0.36f);
             padY = top + below * 0.5f;
             padX = Math.max(sx0 + padR * 1.5f, w * 0.24f);
@@ -314,16 +318,6 @@ public final class Game {
             slowR = padR * 0.44f;
             slowX = jumpX - jumpR * 1.75f;
             slowY = jumpY - jumpR * 1.2f;
-        } else if (mode == M_SIDES) {
-            padR = Math.min(R, side * 0.42f);
-            padX = (inL + playX) / 2f;
-            padY = h * 0.62f;
-            jumpR = padR * 0.66f;
-            jumpX = (playX + playW + w - inR) / 2f;
-            jumpY = h * 0.68f;
-            slowR = padR * 0.44f;
-            slowX = jumpX;
-            slowY = jumpY - jumpR * 2.5f;
         } else {
             padR = R * 0.92f;
             padX = sx0 + padR * 1.45f;
@@ -337,9 +331,11 @@ public final class Game {
         }
         pauseR = 19f * dp;
         hudY = inT + 34f * dp;
-        pauseX = Math.min(sx1, playX + playW) - 30f * dp;
+        pauseX = sx1 - 30f * dp;
         pauseY = hudY - 8f * dp;
-        if (world != null) camY = clampCam(camY, world.lv);
+        Level lv = world != null ? world.lv : backdrop.lv;
+        camY = clampCam(camY, lv);
+        camX = clampX(camX, lv);
         buildButtons();
     }
 
@@ -357,7 +353,7 @@ public final class Game {
             case S_PAUSE:
                 y = areaH * 0.42f;
                 button(B_RESUME, "Weiter", cx, y, bwid, bhei);
-                button(B_RESTART, "Stockwerk neu starten", cx, y + (bhei + gap), bwid, bhei);
+                button(B_RESTART, "Etage neu starten", cx, y + (bhei + gap), bwid, bhei);
                 button(B_SOUND, synth.isEnabled() ? "Ton: an" : "Ton: aus", cx, y + 2 * (bhei + gap), bwid, bhei);
                 button(B_TITLE, "Zum Titel", cx, y + 3 * (bhei + gap), bwid, bhei);
                 break;
@@ -387,35 +383,32 @@ public final class Game {
     // ----------------------------------------------------------------- render
 
     private void render(Gfx g) {
-        g.alpha(1f);
-        g.vgrad(0, 0, w, h, Pal.mix(Pal.INK, Pal.SLATE, 0.35f), Pal.INK);
         World shown = world != null ? world : backdrop;
+        art.ensure(g, scale, shown.lv.index);
+        g.alpha(1f);
+        g.gradOff();
+        if (playH < h - 1f) g.vgrad(0, playH, w, h - playH, Pal.mix(Pal.BLUE, Pal.INK, 0.55f), Pal.INK);
         float shakeX = 0, shakeY = 0;
         if (shown.shake > 0) {
             shakeX = (float) Math.sin(time * 91f) * shown.shake * 0.12f;
             shakeY = (float) Math.cos(time * 77f) * shown.shake * 0.12f;
         }
         g.save();
-        g.clipRect(playX, playY, playW, playH);
-        g.translate(playX, playY);
+        g.clipRect(0, 0, w, playH);
         g.scale(scale, scale);
-        g.translate(shakeX, shakeY - camY);
-        Draw.world(g, shown, camY, visH, world != null);
+        Draw.world(g, art, shown, camX + shakeX, camY + shakeY, visW, visH, world != null);
         g.restore();
-
-        // frame of the tower outside the playfield
-        if (playX > 1f) {
-            g.rect(playX - 5f * dp, 0, 5f * dp, playH, Pal.mix(Pal.TAUPE, Pal.INK, 0.55f));
-            g.rect(playX + playW, 0, 5f * dp, playH, Pal.mix(Pal.TAUPE, Pal.INK, 0.55f));
+        g.alpha(1f);
+        if (playH < h - 1f) {
+            g.rect(0, playH, w, 5f * dp, Pal.mix(Art.WOOD, Pal.INK, 0.35f));
+            g.rect(0, playH, w, 1.5f * dp, Pal.a(Pal.CREAM, 0.5f));
         }
-        if (playH < h - 1f) g.rect(0, playH, w, 4f * dp, Pal.mix(Pal.TAUPE, Pal.INK, 0.55f));
-
         if (world != null) {
             if (world.slowBlend > 0.01f) {
-                g.rect(playX, playY, playW, playH, Pal.a(Pal.CYAN, 0.10f * world.slowBlend));
+                g.rect(0, 0, w, playH, Pal.a(Pal.CYAN, 0.12f * world.slowBlend));
                 float bar = 10f * dp * world.slowBlend;
-                g.rect(playX, playY, playW, bar, Pal.a(Pal.INK, 0.5f));
-                g.rect(playX, playY + playH - bar, playW, bar, Pal.a(Pal.INK, 0.5f));
+                g.rect(0, 0, w, bar, Pal.a(Pal.INK, 0.5f));
+                g.rect(0, playH - bar, w, bar, Pal.a(Pal.INK, 0.5f));
             }
             popups(g);
             hud(g);
@@ -432,7 +425,7 @@ public final class Game {
     private void popups(Gfx g) {
         for (int i = 0; i < World.MAXPOP; i++) {
             if (world.popL[i] <= 0) continue;
-            float x = playX + world.popX[i] * scale, y = playY + (world.popY[i] - camY) * scale;
+            float x = (world.popX[i] - camX) * scale, y = (world.popY[i] - camY) * scale;
             if (y < 0 || y > playH) continue;
             g.alpha(Math.min(1f, world.popL[i] * 2f));
             g.text(world.popText[i], x, y, 17f * dp, Pal.CREAM, 1, true);
@@ -441,21 +434,24 @@ public final class Game {
     }
 
     private void hud(Gfx g) {
-        float left = Math.max(playX, inL) + 16f * dp;
-        g.vgrad(playX, 0, playW, hudY + 26f * dp, Pal.a(Pal.INK, 0.75f), Pal.a(Pal.INK, 0f));
+        float left = inL + 18f * dp;
+        g.vgrad(0, 0, w, hudY + 30f * dp, Pal.a(Pal.INK, 0.7f), Pal.a(Pal.INK, 0f));
         if (world.score != scoreShown) { scoreShown = world.score; scoreText = String.valueOf(scoreShown); }
-        g.text(scoreText, left, hudY, 26f * dp, Pal.WHITE, 0, true);
-        g.text(world.lv.name, left, hudY + 18f * dp, 12f * dp, Pal.CYAN, 0, false);
-        // lives as small lanterns
-        float lx = pauseX - pauseR - 22f * dp;
+        g.text(scoreText, left, hudY, 28f * dp, Pal.WHITE, 0, true);
+        g.text(world.lv.name, left, hudY + 19f * dp, 13f * dp, Pal.CYAN, 0, false);
+        // lives as paw prints
+        float lx = pauseX - pauseR - 26f * dp;
         for (int i = 0; i < Math.max(3, world.lives); i++) {
             boolean on = i < world.lives;
-            float x = lx - i * 20f * dp, y = hudY - 9f * dp;
-            if (on) g.glow(x, y, 14f * dp, Pal.a(Pal.ORANGE, 0.5f));
-            g.circle(x, y, 6.5f * dp, on ? Pal.ORANGE : Pal.a(Pal.TAUPE, 0.45f));
-            if (on) g.circle(x - 1.5f * dp, y - 1.5f * dp, 2.2f * dp, Pal.CREAM);
+            float x = lx - i * 27f * dp, y = hudY - 7f * dp;
+            int c = on ? Pal.ORANGE : Pal.a(Pal.CREAM, 0.3f);
+            if (on) g.glow(x, y, 17f * dp, Pal.a(Pal.ORANGE, 0.45f));
+            g.ellipse(x, y + 2.5f * dp, 6.5f * dp, 5.5f * dp, c);
+            g.circle(x - 6.5f * dp, y - 4.5f * dp, 2.7f * dp, c);
+            g.circle(x - 2.2f * dp, y - 7.5f * dp, 2.7f * dp, c);
+            g.circle(x + 2.2f * dp, y - 7.5f * dp, 2.7f * dp, c);
+            g.circle(x + 6.5f * dp, y - 4.5f * dp, 2.7f * dp, c);
         }
-        // pause
         g.circle(pauseX, pauseY, pauseR, Pal.a(Pal.SLATE, 0.8f));
         g.ring(pauseX, pauseY, pauseR, 1.5f * dp, Pal.a(Pal.CYAN, 0.7f));
         g.rrect(pauseX - 6f * dp, pauseY - 7f * dp, 4f * dp, 14f * dp, 1.5f * dp, Pal.WHITE);
@@ -466,8 +462,8 @@ public final class Game {
         float a = stateT < 0.3f ? stateT / 0.3f : stateT > 1.9f ? Math.max(0f, (2.4f - stateT) / 0.5f) : 1f;
         float cy = playH * 0.3f;
         g.alpha(a);
-        g.rect(playX, cy - 44f * dp, playW, 76f * dp, Pal.a(Pal.INK, 0.7f));
-        g.text("STOCKWERK " + (levelIdx + 1) + " VON " + levels.length, w / 2f, cy - 16f * dp, 13f * dp, Pal.CYAN, 1, true);
+        g.rect(0, cy - 44f * dp, w, 76f * dp, Pal.a(Pal.INK, 0.62f));
+        g.text("ETAGE " + (levelIdx + 1) + " VON " + levels.length, w / 2f, cy - 16f * dp, 13f * dp, Pal.CYAN, 1, true);
         g.text(world.lv.name, w / 2f, cy + 16f * dp, 30f * dp, Pal.WHITE, 1, true);
         g.alpha(1f);
     }
@@ -525,36 +521,28 @@ public final class Game {
         float areaH = hingeT > h * 0.25f && hingeB < h * 0.75f ? hingeT : h;
         float cx = w / 2f;
         g.alpha(a);
-        g.rect(0, 0, w, h, Pal.a(Pal.INK, state == S_TITLE ? 0.74f : 0.76f));
+        g.rect(0, 0, w, h, Pal.a(Pal.INK, state == S_TITLE ? 0.5f : 0.68f));
         switch (state) {
             case S_TITLE: {
-                float ty = areaH * 0.30f;
-                float big = Math.min(64f * dp, w * 0.15f);
-                // emblem: a cog with the climber inside
-                float ey = ty - big * 1.35f, er = big * 0.62f;
-                g.glow(cx, ey, er * 2.4f, Pal.a(Pal.ORANGE, 0.25f));
+                float ty = areaH * 0.36f;
+                float big = Math.min(74f * dp, w * 0.2f);
+                float fig = big * 2.3f;
+                g.glow(cx, ty - big * 1.75f, fig * 0.95f, Pal.a(Pal.ORANGE, 0.4f));
+                g.circle(cx, ty - big * 1.75f, fig * 0.52f, Pal.a(Pal.BLUE, 0.85f));
+                g.ring(cx, ty - big * 1.75f, fig * 0.52f, 3f * dp, Pal.a(Pal.CREAM, 0.8f));
                 g.save();
-                g.translate(cx, ey);
-                g.rotate(time * 20f);
-                for (int k = 0; k < 12; k++) {
-                    g.rotate(30);
-                    g.rrect(-er * 0.13f, er * 0.92f, er * 0.26f, er * 0.3f, er * 0.05f, Pal.TAUPE);
-                }
+                g.translate(cx + fig * 0.04f, ty - big * 1.75f + fig * 0.44f);
+                g.scale(fig * 0.8f, fig * 0.8f);
+                Draw.portrait(g, art, time);
                 g.restore();
-                g.circle(cx, ey, er, Pal.TAUPE);
-                g.circle(cx, ey, er * 0.8f, Pal.BLUE);
-                g.save();
-                g.translate(cx, ey + er * 0.55f);
-                g.scale(er * 1.05f, er * 1.05f);
-                Draw.figure(g, false, true, time, true, 0);
-                g.restore();
-                g.text("UHRWERK", cx, ty, big, Pal.WHITE, 1, true);
-                g.text("Aufstieg im Glockenturm", cx, ty + big * 0.52f, big * 0.3f, Pal.CYAN, 1, false);
-                String l1 = "Die Turmuhr steht still. Klettere durch sechs Stockwerke";
+                g.alpha(a);
+                g.text("NURI", cx, ty, big, Pal.WHITE, 1, true);
+                g.text("Aufstieg ins Kronendach", cx, ty + big * 0.42f, big * 0.26f, Pal.CYAN, 1, false);
+                String l1 = "Die Nacht will nicht enden. Klettere durch sechs Etagen";
                 float ts = Math.min(15f * dp, 15f * dp * (w * 0.86f) / g.textWidth(l1, 15f * dp, false));
-                g.text(l1, cx, areaH * 0.5f, ts, Pal.CREAM, 1, false);
-                g.text("nach oben und zieh das Uhrwerk wieder auf.", cx, areaH * 0.5f + ts * 1.45f, ts, Pal.CREAM, 1, false);
-                if (best > 0) g.text("Rekord  " + best, cx, areaH * 0.6f, 16f * dp, Pal.ORANGE, 1, true);
+                g.text(l1, cx, areaH * 0.53f, ts, Pal.CREAM, 1, false);
+                g.text("des Urwaldriesen und wecke die Sonnenbl\u00fcte.", cx, areaH * 0.53f + ts * 1.45f, ts, Pal.CREAM, 1, false);
+                if (best > 0) g.text("Rekord  " + best, cx, areaH * 0.62f, 16f * dp, Pal.ORANGE, 1, true);
                 break;
             }
             case S_PAUSE:
@@ -562,34 +550,33 @@ public final class Game {
                 g.text(world.lv.name + "  \u00b7  " + world.score + " Punkte", cx, areaH * 0.3f + 30f * dp, 15f * dp, Pal.CYAN, 1, false);
                 break;
             case S_CLEAR:
-                g.text("Stockwerk geschafft!", cx, areaH * 0.3f, 34f * dp, Pal.WHITE, 1, true);
+                g.text("Etage geschafft!", cx, areaH * 0.3f, 34f * dp, Pal.WHITE, 1, true);
                 g.text(world.lv.name, cx, areaH * 0.3f + 28f * dp, 15f * dp, Pal.CYAN, 1, false);
-                g.text("Saphire  " + tallyGems + " / " + world.gemsTotal, cx, areaH * 0.45f, 18f * dp, Pal.CREAM, 1, false);
+                g.text("Tautropfen  " + tallyGems + " / " + world.gemsTotal, cx, areaH * 0.45f, 18f * dp, Pal.CREAM, 1, false);
                 g.text("Bonus  +" + tallyBonus, cx, areaH * 0.45f + 28f * dp, 18f * dp, Pal.CREAM, 1, false);
                 g.text(world.score + " Punkte", cx, areaH * 0.45f + 66f * dp, 26f * dp, Pal.ORANGE, 1, true);
                 break;
             case S_OVER:
-                g.text("Die Uhr bleibt stehen", cx, areaH * 0.3f, 34f * dp, Pal.WHITE, 1, true);
-                g.text("Stockwerk " + (levelIdx + 1) + "  \u00b7  " + world.lv.name, cx, areaH * 0.3f + 28f * dp, 15f * dp, Pal.CYAN, 1, false);
+                g.text("Die Nacht bleibt", cx, areaH * 0.3f, 34f * dp, Pal.WHITE, 1, true);
+                g.text("Etage " + (levelIdx + 1) + "  \u00b7  " + world.lv.name, cx, areaH * 0.3f + 28f * dp, 15f * dp, Pal.CYAN, 1, false);
                 g.text(world.score + " Punkte", cx, areaH * 0.45f, 28f * dp, Pal.ORANGE, 1, true);
                 g.text(newBest ? "Neuer Rekord!" : "Rekord  " + best, cx, areaH * 0.45f + 30f * dp, 16f * dp, Pal.CREAM, 1, false);
                 break;
             case S_END: {
-                // the clock face runs again
-                float cy = areaH * 0.27f, r = Math.min(areaH * 0.14f, w * 0.2f);
-                g.glow(cx, cy, r * 2.2f, Pal.a(Pal.ORANGE, 0.35f));
-                g.circle(cx, cy, r, Pal.CREAM);
-                g.ring(cx, cy, r, r * 0.09f, Pal.TAUPE);
+                // sunrise over the canopy
+                float cy = areaH * 0.3f, r = Math.min(areaH * 0.11f, w * 0.16f);
+                float rise = Math.min(1f, stateT * 0.5f);
+                g.glow(cx, cy, r * 4.5f * rise, Pal.a(Pal.ORANGE, 0.5f));
+                g.glow(cx, cy, r * 2.6f, Pal.a(Pal.CREAM, 0.8f * rise));
                 for (int k = 0; k < 12; k++) {
-                    double an = k * Math.PI / 6;
-                    g.line(cx + (float) Math.sin(an) * r * 0.78f, cy - (float) Math.cos(an) * r * 0.78f,
-                            cx + (float) Math.sin(an) * r * 0.9f, cy - (float) Math.cos(an) * r * 0.9f, r * 0.04f, Pal.SLATE);
+                    double an = k * Math.PI / 6 + stateT * 0.25;
+                    g.line(cx + (float) Math.cos(an) * r * 1.3f, cy + (float) Math.sin(an) * r * 1.3f,
+                            cx + (float) Math.cos(an) * r * (1.7f + 0.2f * (k & 1)), cy + (float) Math.sin(an) * r * (1.7f + 0.2f * (k & 1)), r * 0.09f, Pal.a(Pal.CREAM, 0.8f * rise));
                 }
-                double hm = stateT * 1.6, hh = stateT * 0.133;
-                g.line(cx, cy, cx + (float) Math.sin(hh) * r * 0.5f, cy - (float) Math.cos(hh) * r * 0.5f, r * 0.08f, Pal.SLATE);
-                g.line(cx, cy, cx + (float) Math.sin(hm) * r * 0.74f, cy - (float) Math.cos(hm) * r * 0.74f, r * 0.05f, Pal.BLUE);
-                g.circle(cx, cy, r * 0.07f, Pal.ORANGE);
-                g.text("Die Turmuhr l\u00e4uft wieder!", cx, areaH * 0.5f, 32f * dp, Pal.WHITE, 1, true);
+                g.circle(cx, cy, r, Pal.CREAM);
+                g.circle(cx, cy, r * 0.86f, Pal.mix(Pal.ORANGE, Pal.CREAM, 0.55f));
+                g.alpha(a);
+                g.text("Die Sonne geht auf!", cx, areaH * 0.5f, 34f * dp, Pal.WHITE, 1, true);
                 g.text(world.score + " Punkte" + (newBest ? "  \u00b7  neuer Rekord" : ""), cx, areaH * 0.5f + 34f * dp, 20f * dp, Pal.ORANGE, 1, true);
                 g.text("Runde " + (loop + 1) + " geschafft", cx, areaH * 0.5f + 60f * dp, 14f * dp, Pal.CYAN, 1, false);
                 break;

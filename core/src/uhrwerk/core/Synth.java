@@ -1,12 +1,13 @@
 package uhrwerk.core;
 
 /**
- * Tiny software synthesizer: sound effects and an original clockwork tune, all generated at runtime.
+ * Tiny software synthesizer: sound effects and an original kalimba-style tune, all generated at runtime.
  * play() may be called from the game thread, render() from the audio thread.
  */
 public final class Synth {
     public static final int JUMP = 0, LAND = 1, GEM = 2, POWER = 3, HIT = 4, CLEAR = 5, CLICK = 6, SLOW_ON = 7,
-            SLOW_OFF = 8, CHECK = 9, OVER = 10, BREAK = 11, BELL = 12, NEAR = 13, STEAM = 14;
+            SLOW_OFF = 8, CHECK = 9, OVER = 10, BREAK = 11, BELL = 12, NEAR = 13, STEAM = 14, BOING = 15, GRAB = 16,
+            STOMP = 17, SPLASH = 18;
     private static final int SINE = 0, SQUARE = 1, TRI = 2, SAW = 3, NOISE = 4;
     private static final int NV = 32;
 
@@ -110,6 +111,10 @@ public final class Synth {
                 break;
             case NEAR: note(TRI, 990, 0.07f, 0.14f, 1400, 0); break;
             case STEAM: note(NOISE, 0, 0.5f, 0.05f, 0, 0); break;
+            case BOING: note(SINE, 180, 0.35f, 0.24f, 760, 0); note(TRI, 360, 0.3f, 0.08f, 1500, 0); break;
+            case GRAB: note(TRI, 520, 0.07f, 0.14f, 380, 0); note(NOISE, 0, 0.05f, 0.05f, 0, 0); break;
+            case STOMP: note(SQUARE, 330, 0.1f, 0.12f, 120, 0); note(SINE, 660, 0.18f, 0.16f, 990, 0.06f); break;
+            case SPLASH: note(NOISE, 0, 0.3f, 0.12f, 0, 0); note(SINE, 300, 0.2f, 0.08f, 90, 0); break;
             default: break;
         }
     }
@@ -118,8 +123,10 @@ public final class Synth {
         int level = musicLevel;
         float pitch = (float) Math.pow(2, TRANSPOSE[level % TRANSPOSE.length] / 12.0) * (0.84f + 0.16f * tempoNow);
         int s = stepIdx & 63, inBar = s & 7, bar = s >> 3;
-        if (inBar % 4 == 0) note(SQUARE, 2100, 0.016f, 0.05f, 0, 0);       // tick
-        else if (inBar % 4 == 2) note(SQUARE, 1400, 0.02f, 0.045f, 0, 0);  // tock
+        // hand drums and shaker instead of a metronome
+        if (inBar == 0 || inBar == 3 || inBar == 6) note(SINE, 150, 0.16f, 0.17f, 80, 0);
+        if (inBar == 2 || inBar == 5) note(SINE, 230, 0.1f, 0.11f, 150, 0);
+        if ((inBar & 1) == 1) note(NOISE, 0, 0.035f, 0.03f, 0, 0);
         if (inBar == 0 || inBar == 3 || inBar == 4 || inBar == 6) {
             float f = 110f * (float) Math.pow(2, BASS[bar] / 12.0) * pitch;
             note(TRI, inBar == 6 ? f * 1.5f : f, 0.24f, 0.15f, 0, 0);

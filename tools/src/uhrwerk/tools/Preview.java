@@ -8,7 +8,7 @@ import javax.imageio.ImageIO;
 import uhrwerk.core.Game;
 import uhrwerk.core.Host;
 
-/** Renders frames at Galaxy Z Fold7 screen sizes. Usage: Preview fontDir outDir */
+/** Renders frames at Galaxy Z Fold7 screen sizes (title and each level). Usage: Preview fontDir outDir */
 public final class Preview {
     static Font semi, bold;
 
@@ -29,7 +29,7 @@ public final class Preview {
 
     static void run(Game game, double seconds, Graphics2D sink) {
         AwtGfx g = new AwtGfx(sink, semi, bold);
-        for (int i = 0; i < seconds * 60; i++) game.frame(1 / 60.0, g);
+        for (int i = 0; i < seconds * 120; i++) game.frame(1 / 120.0, g);
     }
 
     public static void main(String[] a) throws Exception {

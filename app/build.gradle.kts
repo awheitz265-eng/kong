@@ -10,11 +10,11 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.awheitz265eng.uhrwerk"
+        applicationId = "io.github.awheitz265eng.nuri"
         minSdk = 33
         targetSdk = 36
         versionCode = (project.findProperty("vc") as String?)?.toIntOrNull() ?: 1
-        versionName = "1.0." + ((project.findProperty("vc") as String?) ?: "0")
+        versionName = "2.0." + ((project.findProperty("vc") as String?) ?: "0")
     }
 
     // Release signing: CI creates a throw-away key and passes it in through environment variables.

@@ -20,6 +20,10 @@ import uhrwerk.core.Gfx
 /** Draws the game onto a hardware-accelerated Canvas. Objects are reused so a frame allocates next to nothing. */
 class AndroidGfx(assets: AssetManager) : Gfx {
     private var c: Canvas = Canvas()
+    private var mainCanvas: Canvas? = null
+    private val sprites = arrayOfNulls<Bitmap>(96)
+    private val spritePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private var gradOn = false
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -57,8 +61,53 @@ class AndroidGfx(assets: AssetManager) : Gfx {
     }
 
     private fun tint(p: Paint, argb: Int) {
+        if (gradOn && p === fill) {
+            p.color = Color.WHITE
+            p.alpha = (255 * ga).toInt()
+            return
+        }
         p.color = argb
         if (ga < 1f) p.alpha = ((argb ushr 24) * ga).toInt()
+    }
+
+    override fun ellipse(cx: Float, cy: Float, rx: Float, ry: Float, argb: Int) {
+        tint(fill, argb)
+        c.drawOval(cx - rx, cy - ry, cx + rx, cy + ry, fill)
+    }
+
+    override fun gradLinear(x0: Float, y0: Float, x1: Float, y1: Float, c0: Int, c1: Int) {
+        fill.shader = LinearGradient(x0, y0, x1, y1, c0, c1, Shader.TileMode.CLAMP)
+        gradOn = true
+    }
+
+    override fun gradRadial(cx: Float, cy: Float, r: Float, inner: Int, outer: Int) {
+        fill.shader = RadialGradient(cx, cy, r, inner, outer, Shader.TileMode.CLAMP)
+        gradOn = true
+    }
+
+    override fun gradOff() {
+        fill.shader = null
+        gradOn = false
+    }
+
+    override fun spriteBegin(id: Int, widthPx: Int, heightPx: Int) {
+        sprites[id]?.recycle()
+        val b = Bitmap.createBitmap(maxOf(1, widthPx), maxOf(1, heightPx), Bitmap.Config.ARGB_8888)
+        sprites[id] = b
+        if (mainCanvas == null) mainCanvas = c
+        c = Canvas(b)
+    }
+
+    override fun spriteEnd() {
+        mainCanvas?.let { c = it }
+        mainCanvas = null
+    }
+
+    override fun sprite(id: Int, x: Float, y: Float, w: Float, h: Float) {
+        val b = sprites[id] ?: return
+        spritePaint.alpha = (255 * ga).toInt()
+        rectF.set(x, y, x + w, y + h)
+        c.drawBitmap(b, null, rectF, spritePaint)
     }
 
     override fun save() { c.save() }

@@ -3,16 +3,16 @@ package uhrwerk.core;
 import java.util.ArrayList;
 
 /**
- * One tower section, parsed from an ASCII map (14 columns, one row per world unit).
- * '=' floor, '#' floor with a ladder passing through, 'H' ladder, 'o' sapphire, 'U' balance wheel,
- * 'P' start, 'G' goal, 'S'/'s' cog chute (rolling right/left), 'T' pendulum pivot, '^' steam vent,
- * 'L' lift end stop (two per column, lift is two cells wide), 'C' checkpoint lantern.
+ * One section of the giant jungle tree, parsed from an ASCII map (one row per world unit).
+ * '=' branch floor, '#' floor with a ladder passing through, 'H' ladder, 'o' dew drop, 'U' hummingbird orchid,
+ * 'P' start, 'G' goal blossom, 'S'/'s' hollow log (rollers leave to the right/left), 'T' spiky fruit on a vine,
+ * '^' spitting flower, 'L' rope lift end stop (two per column, two cells wide), 'C' glow mushroom checkpoint,
+ * 'R' swing vine, 'J' bouncy mushroom, 'B' horn beetle.
  */
 final class Level {
-    static final int W = 14;
     final int index;
     final String name;
-    final int rows;
+    final int rows, w;
     final char[][] t;
     float startX, startY, goalX, goalY;
     final ArrayList<float[]> gems = new ArrayList<>();      // x, y
@@ -22,17 +22,21 @@ final class Level {
     final ArrayList<float[]> vents = new ArrayList<>();     // x, baseY, phase
     final ArrayList<float[]> lifts = new ArrayList<>();     // x, yTop, yBottom, phase
     final ArrayList<float[]> checks = new ArrayList<>();    // x, y
+    final ArrayList<float[]> vines = new ArrayList<>();     // pivotX, pivotY
+    final ArrayList<float[]> springs = new ArrayList<>();   // x, floorY
+    final ArrayList<float[]> beetles = new ArrayList<>();   // x, floorY
 
     Level(int index, String name, String[] map) {
         this.index = index;
         this.name = name;
         rows = map.length;
-        t = new char[rows][W];
-        int[] liftTop = new int[W];
+        w = map[0].length();
+        t = new char[rows][w];
+        int[] liftTop = new int[w];
         java.util.Arrays.fill(liftTop, -1);
         for (int r = 0; r < rows; r++) {
-            if (map[r].length() != W) throw new IllegalArgumentException(name + " row " + r + " has length " + map[r].length());
-            for (int c = 0; c < W; c++) {
+            if (map[r].length() != w) throw new IllegalArgumentException(name + " row " + r + " has length " + map[r].length());
+            for (int c = 0; c < w; c++) {
                 char ch = map[r].charAt(c);
                 t[r][c] = ch;
                 float x = c + 0.5f;
@@ -46,6 +50,9 @@ final class Level {
                     case 'T': pendulums.add(new float[]{x, r - 0.58f, pendulums.size() * 1.7f}); break;
                     case '^': vents.add(new float[]{x, r + 1, vents.size() * 1.37f}); break;
                     case 'C': checks.add(new float[]{x, r + 1}); break;
+                    case 'R': vines.add(new float[]{x, r - 0.6f}); break;
+                    case 'J': springs.add(new float[]{x, r + 1}); break;
+                    case 'B': beetles.add(new float[]{x, r + 1}); break;
                     case 'L':
                         if (liftTop[c] < 0) liftTop[c] = r;
                         else lifts.add(new float[]{c, liftTop[c], r, lifts.size() * 2.1f});
@@ -57,14 +64,14 @@ final class Level {
     }
 
     boolean plat(int c, int r) {
-        return c >= 0 && c < W && r >= 0 && r < rows && (t[r][c] == '=' || t[r][c] == '#');
+        return c >= 0 && c < w && r >= 0 && r < rows && (t[r][c] == '=' || t[r][c] == '#');
     }
 
     boolean ladder(int c, int r) {
-        return c >= 0 && c < W && r >= 0 && r < rows && (t[r][c] == 'H' || t[r][c] == '#');
+        return c >= 0 && c < w && r >= 0 && r < rows && (t[r][c] == 'H' || t[r][c] == '#');
     }
 
     boolean ladderTop(int c, int r) {
-        return c >= 0 && c < W && r >= 0 && r < rows && t[r][c] == '#';
+        return c >= 0 && c < w && r >= 0 && r < rows && t[r][c] == '#';
     }
 }

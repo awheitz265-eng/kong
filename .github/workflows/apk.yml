@@ -51,13 +51,13 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=Uhrwerk" \
             -storepass "$UHRWERK_KS_PASS" -keypass "$UHRWERK_KS_PASS" >/dev/null 2>&1
           ./gradlew --no-daemon --stacktrace :app:assembleRelease -Pvc="${GITHUB_RUN_NUMBER}" 2>&1 | tee -a build.log
-          cp app/build/outputs/apk/release/app-release.apk "Uhrwerk-1.0.${GITHUB_RUN_NUMBER}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "Nuri-2.0.${GITHUB_RUN_NUMBER}.apk"
 
       - name: Release anlegen
         run: |
-          gh release create "v1.0.${GITHUB_RUN_NUMBER}" "Uhrwerk-1.0.${GITHUB_RUN_NUMBER}.apk" \
+          gh release create "v2.0.${GITHUB_RUN_NUMBER}" "Nuri-2.0.${GITHUB_RUN_NUMBER}.apk" \
             --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
-            --title "Uhrwerk 1.0.${GITHUB_RUN_NUMBER}" \
+            --title "Nuri 2.0.${GITHUB_RUN_NUMBER}" \
             --notes "Android-APK fuer das Galaxy Z Fold7. Datei auf dem Geraet oeffnen und installieren." 2>&1 | tee -a build.log
 
       # Build-Protokoll und APK zusaetzlich in den Zweig ci-out legen (wird jedes Mal ueberschrieben).
@@ -65,7 +65,7 @@ jobs:
         if: always()
         run: |
           mkdir -p /tmp/out && cp build.log /tmp/out/ 2>/dev/null || true
-          cp Uhrwerk-*.apk /tmp/out/Uhrwerk.apk 2>/dev/null || true
+          cp Nuri-*.apk /tmp/out/Nuri.apk 2>/dev/null || true
           echo "${{ job.status }} run=${GITHUB_RUN_NUMBER} sha=${GITHUB_SHA}" > /tmp/out/status.txt
           cd /tmp/out
           git init -q . && git checkout -q -b ci-out
