@@ -1,0 +1,74 @@
+name: APK bauen
+
+on:
+  push:
+    branches: [uhrwerk-android, main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Quellcode holen
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --depth 1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+
+      - name: Java 17 waehlen
+        run: |
+          if [ -n "${JAVA_HOME_17_X64:-}" ]; then
+            echo "JAVA_HOME=${JAVA_HOME_17_X64}" >> "$GITHUB_ENV"
+            echo "${JAVA_HOME_17_X64}/bin" >> "$GITHUB_PATH"
+          elif [ -n "${JAVA_HOME_21_X64:-}" ]; then
+            echo "JAVA_HOME=${JAVA_HOME_21_X64}" >> "$GITHUB_ENV"
+            echo "${JAVA_HOME_21_X64}/bin" >> "$GITHUB_PATH"
+          fi
+
+      - name: Spielkern testen
+        run: |
+          java -version 2>&1 | tee build.log
+          ./tools/test.sh 2>&1 | tee -a build.log
+
+      - name: APK bauen
+        run: |
+          set -o pipefail
+          export UHRWERK_KS_PASS="$(openssl rand -hex 16)"
+          mkdir -p signing
+          keytool -genkeypair -keystore signing/uhrwerk.keystore -storetype PKCS12 -alias uhrwerk \
+            -keyalg RSA -keysize 2048 -validity 10950 -dname "CN=Uhrwerk" \
+            -storepass "$UHRWERK_KS_PASS" -keypass "$UHRWERK_KS_PASS" >/dev/null 2>&1
+          ./gradlew --no-daemon --stacktrace :app:assembleRelease -Pvc="${GITHUB_RUN_NUMBER}" 2>&1 | tee -a build.log
+          cp app/build/outputs/apk/release/app-release.apk "Uhrwerk-1.0.${GITHUB_RUN_NUMBER}.apk"
+
+      - name: Release anlegen
+        run: |
+          gh release create "v1.0.${GITHUB_RUN_NUMBER}" "Uhrwerk-1.0.${GITHUB_RUN_NUMBER}.apk" \
+            --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
+            --title "Uhrwerk 1.0.${GITHUB_RUN_NUMBER}" \
+            --notes "Android-APK fuer das Galaxy Z Fold7. Datei auf dem Geraet oeffnen und installieren." 2>&1 | tee -a build.log
+
+      # Build-Protokoll und APK zusaetzlich in den Zweig ci-out legen (wird jedes Mal ueberschrieben).
+      - name: Ergebnis ablegen
+        if: always()
+        run: |
+          mkdir -p /tmp/out && cp build.log /tmp/out/ 2>/dev/null || true
+          cp Uhrwerk-*.apk /tmp/out/Uhrwerk.apk 2>/dev/null || true
+          echo "${{ job.status }} run=${GITHUB_RUN_NUMBER} sha=${GITHUB_SHA}" > /tmp/out/status.txt
+          cd /tmp/out
+          git init -q . && git checkout -q -b ci-out
+          git add -A
+          git -c user.name="uhrwerk-ci" -c user.email="ci@users.noreply.github.com" commit -q -m "Build ${GITHUB_RUN_NUMBER}"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-out
