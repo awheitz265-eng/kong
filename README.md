@@ -7,7 +7,7 @@ Die Nacht will nicht enden. Nuri, ein Nasenbär, klettert durch sechs Etagen ein
 bis ins Kronendach und weckt die Sonnenblüte. Im Weg: rollende Kugelasseln, Hornkäfer, Stachelfrüchte an
 Lianen und Spuckblumen. Tautropfen laden den Kolibri-Blick (Zeitlupe), die Orchidee füllt ihn ganz.
 
-Figuren, Grafik, Levels, Klänge und Melodie sind eigens für dieses Spiel entstanden. Es werden keine fremden
+Die Farben sind eine natürliche Dschungelpalette (Grün, Wasserblau, warme Akzente). Figuren, Grafik, Levels, Klänge und Melodie sind eigens für dieses Spiel entstanden. Es werden keine fremden
 Spiele-Assets verwendet. Schrift: Nunito Sans (SIL Open Font License, siehe `app/src/main/assets/fonts/OFL.txt`).
 
 ## Steuerung

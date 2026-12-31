@@ -14,29 +14,21 @@ final class Art {
             CAP = 26, STEM = 27, BEETLE = 28, HEAD = 29, TORSO = 30, ARM_U = 31, ARM_L = 32, LEG_U = 33, LEG_L = 34,
             BUSH = 35, CANOPY = 36, PLAT_M2 = 37, COUNT = 38;
 
-    static final int WOOD = Pal.mix(Pal.mix(Pal.TAUPE, Pal.ORANGE, 0.4f), Pal.CREAM, 0.12f), MOSS = Pal.mix(Pal.CYAN, Pal.TEAL, 0.22f),
-            FUR = Pal.mix(Pal.ORANGE, Pal.TAUPE, 0.22f), FUR_D = Pal.mix(Pal.mix(Pal.ORANGE, Pal.TAUPE, 0.5f), Pal.INK, 0.5f),
-            BAMBOO = Pal.mix(Pal.TAUPE, Pal.CREAM, 0.45f), SHELL = Pal.mix(Pal.SLATE, Pal.CYAN, 0.38f),
+    static final int WOOD = 0xFF9A6A3C, MOSS = Pal.mix(Pal.LIME, Pal.LEAF, 0.35f),
+            FUR = 0xFFD9772B, FUR_D = 0xFF4B2D1B, BAMBOO = 0xFFD8C27C, SHELL = 0xFF6F8798,
             OUT = Pal.a(Pal.INK, 0.92f);
 
-    private static final int[] SKY_TOP = {
-        Pal.mix(Pal.SLATE, Pal.BLUE, 0.6f), Pal.mix(Pal.INK, Pal.BLUE, 0.55f), Pal.mix(Pal.INK, Pal.BLUE, 0.3f),
-        Pal.mix(Pal.INK, Pal.SLATE, 0.6f), Pal.mix(Pal.SLATE, Pal.BLUE, 0.7f), Pal.TEAL};
-    private static final int[] SKY_MID = {
-        Pal.TEAL, Pal.BLUE, Pal.mix(Pal.INK, Pal.BLUE, 0.7f), Pal.mix(Pal.SLATE, Pal.BLUE, 0.6f), Pal.TEAL,
-        Pal.mix(Pal.CYAN, Pal.WHITE, 0.2f)};
-    private static final int[] SKY_PALE = {
-        Pal.mix(Pal.CYAN, Pal.CREAM, 0.55f), Pal.TEAL, Pal.BLUE, Pal.mix(Pal.BLUE, Pal.TEAL, 0.7f),
-        Pal.mix(Pal.CYAN, Pal.CREAM, 0.35f), Pal.mix(Pal.CREAM, Pal.ORANGE, 0.2f)};
-    private static final int[] SKY_HOR = {
-        Pal.mix(Pal.ORANGE, Pal.CREAM, 0.2f), Pal.mix(Pal.TEAL, Pal.CYAN, 0.55f), Pal.TEAL, Pal.mix(Pal.TEAL, Pal.CYAN, 0.45f),
-        Pal.mix(Pal.ORANGE, Pal.CREAM, 0.45f), Pal.mix(Pal.ORANGE, Pal.CREAM, 0.15f)};
+    // dusk, blue hour, night, moonlit night, first light, sunrise: top, upper middle, haze, horizon
+    private static final int[] SKY_TOP = {0xFF2B2D5E, 0xFF0E1E45, 0xFF050B1E, 0xFF0A1230, 0xFF1D2552, 0xFF3FA7E0};
+    private static final int[] SKY_MID = {0xFF8A4A86, 0xFF1F4E8C, 0xFF0E2148, 0xFF19305E, 0xFF5A4C8A, 0xFF8FD3F0};
+    private static final int[] SKY_PALE = {0xFFF07A5A, 0xFF4E8FB8, 0xFF1C3F6E, 0xFF2B5C86, 0xFFD9828A, 0xFFFFE6A8};
+    private static final int[] SKY_HOR = {0xFFFFC46B, 0xFF9CC9D6, 0xFF2F6A8C, 0xFF4C8FA6, 0xFFFFC27A, 0xFFFFC05A};
 
     final float[] w = new float[COUNT], h = new float[COUNT], pvx = new float[COUNT], pvy = new float[COUNT];
     private final float[] q = new float[200];
     private int builtS = -1, bgLevel = -1;
     /** Ambient colour of the current backdrop, used to tint distant things. */
-    int amb = Pal.TEAL, pale = Pal.CYAN, farDark = Pal.INK;
+    int amb = Pal.NIGHT, pale = Pal.SKY, farDark = Pal.INK;
 
     static int lit(int c, float t) { return Pal.mix(c, Pal.WHITE, t); }
     static int dk(int c, float t) { return Pal.mix(c, Pal.INK, t); }
@@ -189,7 +181,7 @@ final class Art {
 
         // silhouettes of the far jungle
         begin(g, FAR, 512, 256, 1);
-        int f1 = Pal.mix(Pal.mix(mid, top, 0.45f), Pal.INK, 0.12f), f2 = Pal.mix(f1, pal, 0.28f);
+        int f1 = Pal.mix(Pal.mix(Pal.mix(mid, top, 0.5f), Pal.DEEP, 0.55f), Pal.INK, 0.1f), f2 = Pal.mix(f1, pal, 0.3f);
         for (int layer = 0; layer < 2; layer++) {
             for (int k = 0; k < 9; k++) {
                 float cx = k * 57f + r.nextFloat() * 30f, topY = 60 + r.nextFloat() * 60 + layer * 40;
@@ -214,7 +206,7 @@ final class Art {
 
         // a mighty trunk for the middle distance, tiles vertically
         float ppu = s * 0.5f;
-        int bark = Pal.mix(Pal.mix(Pal.TAUPE, Pal.SLATE, 0.45f), mid, 0.3f);
+        int bark = Pal.mix(Pal.mix(Pal.BARK, Pal.STONE, 0.3f), mid, 0.25f);
         begin(g, TRUNK, 2.6f, 8f, ppu);
         g.gradLinear(0.2f, 0, 1.6f, 0, dk(bark, 0.5f), lit(bark, 0.16f)); g.rect(0.2f, 0, 1.4f, 8, 0);
         g.gradLinear(1.6f, 0, 2.4f, 0, lit(bark, 0.16f), dk(bark, 0.42f)); g.rect(1.6f, 0, 0.8f, 8, 0);
@@ -230,7 +222,7 @@ final class Art {
             g.ellipse(x, y, 0.22f, 0.3f, dk(bark, 0.6f));
             g.ellipse(x, y, 0.13f, 0.2f, dk(bark, 0.3f));
         }
-        int mossC = Pal.mix(MOSS, mid, 0.35f);
+        int mossC = Pal.mix(Pal.mix(Pal.LEAF, Pal.LIME, 0.3f), mid, 0.22f);
         for (int i = 0; i < 9; i++) {
             float y = 0.6f + r.nextFloat() * 6.8f;
             g.ellipse(0.42f + r.nextFloat() * 0.5f, y, 0.3f + r.nextFloat() * 0.25f, 0.16f + r.nextFloat() * 0.15f, Pal.a(mossC, 0.75f));
@@ -243,7 +235,7 @@ final class Art {
         }
         end(g);
 
-        int la = Pal.mix(Pal.mix(Pal.TEAL, Pal.CYAN, 0.45f), mid, 0.3f), lb = Pal.mix(Pal.mix(Pal.TEAL, Pal.BLUE, 0.4f), mid, 0.3f);
+        int la = Pal.mix(Pal.mix(Pal.LEAF, Pal.LIME, 0.4f), mid, 0.2f), lb = Pal.mix(Pal.mix(Pal.LEAF, Pal.DEEP, 0.4f), mid, 0.2f);
         begin(g, LEAF_A, 1.7f, 0.9f, s * 0.7f);
         g.translate(0.04f, 0.45f);
         leaf(g, 1.6f, 0.4f, lit(la, 0.3f), dk(la, 0.28f), dk(la, 0.5f));
@@ -260,7 +252,7 @@ final class Art {
         end(g);
         piv(LEAF_B, 0.05f, 0.45f);
 
-        int fg = Pal.mix(Pal.mix(Pal.INK, Pal.BLUE, 0.4f), mid, 0.12f);
+        int fg = Pal.mix(Pal.mix(Pal.INK, Pal.DEEP, 0.55f), mid, 0.1f);
         begin(g, LEAF_FG, 3.3f, 1.7f, s * 0.35f);
         g.translate(0.06f, 0.85f);
         leaf(g, 3.2f, 0.8f, Pal.mix(fg, pal, 0.18f), fg, Pal.mix(fg, pal, 0.3f));
@@ -277,7 +269,7 @@ final class Art {
             float fx = 0.9f + i * 0.7f, fy = 1.0f + r.nextFloat() * 0.4f;
             for (int p = 0; p < 5; p++) {
                 double an = p * 1.2566;
-                g.circle(fx + 0.07f * (float) Math.cos(an), fy + 0.07f * (float) Math.sin(an), 0.06f, Pal.mix(Pal.ORANGE, Pal.CREAM, 0.25f));
+                g.circle(fx + 0.07f * (float) Math.cos(an), fy + 0.07f * (float) Math.sin(an), 0.06f, Pal.mix(Pal.PINK, mid, 0.15f));
             }
             g.circle(fx, fy, 0.04f, Pal.CREAM);
         }
@@ -296,7 +288,7 @@ final class Art {
             float fx = 1.3f + r.nextFloat() * 3.4f, fy = 0.9f + r.nextFloat() * 1.0f;
             for (int pp = 0; pp < 5; pp++) {
                 double an = pp * 1.2566;
-                g.circle(fx + 0.08f * (float) Math.cos(an), fy + 0.08f * (float) Math.sin(an), 0.065f, Pal.mix(Pal.ORANGE, Pal.CREAM, 0.2f));
+                g.circle(fx + 0.08f * (float) Math.cos(an), fy + 0.08f * (float) Math.sin(an), 0.065f, Pal.mix(i % 2 == 0 ? Pal.YELLOW : Pal.PINK, mid, 0.12f));
             }
             g.circle(fx, fy, 0.045f, Pal.CREAM);
         }
@@ -359,8 +351,8 @@ final class Art {
                 double an = p * 1.2566;
                 g.circle(fx + 0.035f * (float) Math.cos(an), 0.035f + 0.035f * (float) Math.sin(an), 0.028f, Pal.CREAM);
             }
-            g.circle(fx, 0.035f, 0.02f, Pal.ORANGE);
-            if (seed % 2 == 0) { g.circle(fx + 0.25f, 0.05f, 0.03f, Pal.ORANGE); g.circle(fx + 0.25f, 0.05f, 0.013f, Pal.CREAM); }
+            g.circle(fx, 0.035f, 0.02f, Pal.YELLOW);
+            if (seed % 2 == 0) { g.circle(fx + 0.25f, 0.05f, 0.032f, Pal.PINK); g.circle(fx + 0.25f, 0.05f, 0.013f, Pal.YELLOW); }
         }
         end(g);
     }
@@ -427,7 +419,7 @@ final class Art {
         end(g);
 
         roller(g, ROLL, s * 1.2f, SHELL);
-        roller(g, ROLL_HOT, s * 1.2f, Pal.mix(Pal.ORANGE, Pal.TAUPE, 0.15f));
+        roller(g, ROLL_HOT, s * 1.2f, Pal.mix(Pal.RED, Pal.ORANGE, 0.25f));
 
         // spiky fruit
         begin(g, FRUIT, 1.2f, 1.2f, s * 1.2f);
@@ -452,9 +444,9 @@ final class Art {
         // dew drop
         begin(g, DROP, 0.6f, 0.74f, s * 1.5f);
         q[0] = 0.3f; q[1] = 0.03f; q[2] = 0.49f; q[3] = 0.4f; q[4] = 0.11f; q[5] = 0.4f;
-        g.poly(q, 3, dk(Pal.TEAL, 0.5f));
-        g.circle(0.3f, 0.46f, 0.215f, dk(Pal.TEAL, 0.5f));
-        g.gradRadial(0.26f, 0.5f, 0.3f, lit(Pal.CYAN, 0.75f), Pal.mix(Pal.TEAL, Pal.CYAN, 0.35f));
+        g.poly(q, 3, dk(Pal.WATER, 0.55f));
+        g.circle(0.3f, 0.46f, 0.215f, dk(Pal.WATER, 0.55f));
+        g.gradRadial(0.26f, 0.5f, 0.3f, lit(Pal.SKY, 0.75f), Pal.WATER);
         q[0] = 0.3f; q[1] = 0.08f; q[2] = 0.46f; q[3] = 0.4f; q[4] = 0.14f; q[5] = 0.4f;
         g.poly(q, 3, 0);
         g.circle(0.3f, 0.46f, 0.19f, 0);
@@ -472,33 +464,33 @@ final class Art {
             g.save();
             g.translate(0.5f, 0.46f);
             g.rotate(p * 72 - 90);
-            g.ellipse(0.2f, 0, 0.2f, 0.115f, dk(Pal.ORANGE, 0.45f));
-            g.gradLinear(0, 0, 0.38f, 0, Pal.CREAM, Pal.ORANGE);
+            g.ellipse(0.2f, 0, 0.2f, 0.115f, dk(Pal.PINK, 0.5f));
+            g.gradLinear(0, 0, 0.38f, 0, Pal.CREAM, Pal.PINK);
             g.ellipse(0.2f, 0, 0.18f, 0.095f, 0);
             g.gradOff();
-            g.line(0.06f, 0, 0.32f, 0, 0.012f, Pal.a(dk(Pal.ORANGE, 0.3f), 0.6f));
+            g.line(0.06f, 0, 0.32f, 0, 0.012f, Pal.a(dk(Pal.PINK, 0.3f), 0.6f));
             g.restore();
         }
-        g.circle(0.5f, 0.46f, 0.09f, Pal.CREAM);
-        g.circle(0.5f, 0.46f, 0.045f, Pal.TEAL);
+        g.circle(0.5f, 0.46f, 0.09f, Pal.YELLOW);
+        g.circle(0.5f, 0.46f, 0.045f, Pal.ORANGE);
         end(g);
 
-        mushroom(g, SHROOM_OFF, s, Pal.mix(Pal.SLATE, Pal.TEAL, 0.4f), Pal.mix(Pal.TAUPE, Pal.CREAM, 0.3f));
-        mushroom(g, SHROOM_ON, s, Pal.CYAN, Pal.CREAM);
+        mushroom(g, SHROOM_OFF, s, Pal.mix(Pal.STONE, Pal.BARK, 0.4f), Pal.mix(Pal.BARK, Pal.CREAM, 0.4f));
+        mushroom(g, SHROOM_ON, s, Pal.GLOW, Pal.WHITE);
 
         // spitting flower
         begin(g, SPIT, 1.2f, 1f, s * 1.2f);
         leafAt(g, 0.6f, 0.96f, -165, 0.55f, 0.14f, lit(MOSS, 0.15f), dk(MOSS, 0.35f), dk(MOSS, 0.55f));
         leafAt(g, 0.6f, 0.96f, -15, 0.55f, 0.14f, lit(MOSS, 0.15f), dk(MOSS, 0.35f), dk(MOSS, 0.55f));
         g.ellipse(0.6f, 0.62f, 0.3f, 0.36f, OUT);
-        g.gradRadial(0.5f, 0.5f, 0.5f, lit(Pal.ORANGE, 0.4f), dk(Pal.ORANGE, 0.45f));
+        g.gradRadial(0.5f, 0.5f, 0.5f, lit(Pal.PURPLE, 0.4f), dk(Pal.PURPLE, 0.45f));
         g.ellipse(0.6f, 0.62f, 0.27f, 0.33f, 0);
         g.gradOff();
-        g.line(0.5f, 0.36f, 0.44f, 0.88f, 0.03f, Pal.a(dk(Pal.TEAL, 0.2f), 0.5f));
-        g.line(0.7f, 0.36f, 0.76f, 0.88f, 0.03f, Pal.a(dk(Pal.TEAL, 0.2f), 0.5f));
+        g.line(0.5f, 0.36f, 0.44f, 0.88f, 0.03f, Pal.a(Pal.PINK, 0.6f));
+        g.line(0.7f, 0.36f, 0.76f, 0.88f, 0.03f, Pal.a(Pal.PINK, 0.6f));
         g.ellipse(0.6f, 0.3f, 0.19f, 0.09f, OUT);
         g.ellipse(0.6f, 0.3f, 0.16f, 0.065f, Pal.CREAM);
-        g.ellipse(0.6f, 0.3f, 0.1f, 0.035f, dk(Pal.ORANGE, 0.7f));
+        g.ellipse(0.6f, 0.3f, 0.1f, 0.035f, dk(Pal.PURPLE, 0.75f));
         g.ellipse(0.5f, 0.5f, 0.07f, 0.11f, Pal.a(Pal.WHITE, 0.4f));
         end(g);
 
@@ -531,7 +523,7 @@ final class Art {
         g.poly(q, 6, dk(Pal.ORANGE, 0.5f));
         q[0] = 0.3f; q[1] = 1.14f; q[2] = 0.11f; q[3] = 0.8f; q[4] = 0.09f; q[5] = 0.46f; q[6] = 0.3f; q[7] = 0.08f;
         q[8] = 0.51f; q[9] = 0.46f; q[10] = 0.49f; q[11] = 0.8f;
-        g.gradLinear(0, 0.05f, 0, 1.15f, Pal.CREAM, Pal.ORANGE);
+        g.gradLinear(0, 0.05f, 0, 1.15f, Pal.YELLOW, Pal.ORANGE);
         g.poly(q, 6, 0);
         g.gradOff();
         g.line(0.3f, 1.05f, 0.3f, 0.3f, 0.02f, Pal.a(dk(Pal.ORANGE, 0.3f), 0.6f));
@@ -540,7 +532,7 @@ final class Art {
         piv(PETAL, 0.3f, 1.14f);
 
         begin(g, CORE, 1f, 1f, s);
-        g.gradRadial(0.5f, 0.5f, 0.48f, Pal.WHITE, Pal.a(Pal.ORANGE, 0.9f));
+        g.gradRadial(0.5f, 0.5f, 0.48f, Pal.WHITE, Pal.a(Pal.YELLOW, 0.95f));
         g.circle(0.5f, 0.5f, 0.46f, 0);
         g.gradOff();
         for (int i = 0; i < 16; i++) {
@@ -562,7 +554,7 @@ final class Art {
             g.circle(x + 0.37f, 0.2f, 0.022f, dk(WOOD, 0.7f));
         }
         g.rect(0.05f, 0.05f, 1.9f, 0.05f, Pal.a(Pal.WHITE, 0.3f));
-        g.rrect(0.05f, 0.3f, 1.9f, 0.07f, 0.03f, Pal.ORANGE);
+        g.rrect(0.05f, 0.3f, 1.9f, 0.07f, 0.03f, Pal.RED);
         g.circle(0.2f, 0.09f, 0.09f, OUT); g.circle(0.2f, 0.09f, 0.07f, BAMBOO);
         g.circle(1.8f, 0.09f, 0.09f, OUT); g.circle(1.8f, 0.09f, 0.07f, BAMBOO);
         end(g);
@@ -570,7 +562,7 @@ final class Art {
         // bouncy mushroom: cap and stem are separate so the cap can spring
         begin(g, CAP, 1.3f, 0.7f, s * 1.2f);
         dome(g, 0.65f, 0.6f, 0.63f, 0.53f, OUT);
-        g.gradRadial(0.45f, 0.2f, 0.8f, lit(Pal.ORANGE, 0.45f), dk(Pal.ORANGE, 0.4f));
+        g.gradRadial(0.45f, 0.2f, 0.8f, lit(Pal.RED, 0.35f), dk(Pal.RED, 0.4f));
         dome(g, 0.65f, 0.6f, 0.6f, 0.5f, 0);
         g.gradOff();
         g.ellipse(0.65f, 0.6f, 0.62f, 0.09f, OUT);
@@ -585,7 +577,7 @@ final class Art {
 
         begin(g, STEM, 0.6f, 0.5f, s * 1.2f);
         g.rrect(0.1f, 0f, 0.4f, 0.5f, 0.14f, OUT);
-        g.gradLinear(0.12f, 0, 0.48f, 0, lit(Pal.CREAM, 0.3f), Pal.mix(Pal.CREAM, Pal.TAUPE, 0.45f));
+        g.gradLinear(0.12f, 0, 0.48f, 0, lit(Pal.CREAM, 0.3f), Pal.mix(Pal.CREAM, Pal.BARK, 0.45f));
         g.rrect(0.125f, 0f, 0.35f, 0.48f, 0.12f, 0);
         g.gradOff();
         end(g);
@@ -594,21 +586,21 @@ final class Art {
         // horn beetle, facing right, feet on the bottom edge
         begin(g, BEETLE, 1.1f, 0.7f, s * 1.3f);
         g.circle(0.8f, 0.44f, 0.15f, OUT);
-        g.circle(0.8f, 0.44f, 0.13f, dk(Pal.BLUE, 0.55f));
+        g.circle(0.8f, 0.44f, 0.13f, dk(Pal.NIGHT, 0.55f));
         q[0] = 0.84f; q[1] = 0.4f; q[2] = 0.98f; q[3] = 0.3f; q[4] = 1.06f; q[5] = 0.08f; q[6] = 1.0f; q[7] = 0.1f;
         q[8] = 0.93f; q[9] = 0.24f; q[10] = 0.8f; q[11] = 0.3f;
         g.poly(q, 6, OUT);
         q[0] = 0.85f; q[1] = 0.38f; q[2] = 0.97f; q[3] = 0.28f; q[4] = 1.04f; q[5] = 0.11f; q[6] = 1.01f; q[7] = 0.12f;
         q[8] = 0.93f; q[9] = 0.26f; q[10] = 0.82f; q[11] = 0.32f;
-        g.poly(q, 6, Pal.mix(Pal.TAUPE, Pal.CREAM, 0.4f));
+        g.poly(q, 6, Pal.mix(Pal.BARK, Pal.CREAM, 0.4f));
         dome(g, 0.44f, 0.58f, 0.41f, 0.46f, OUT);
-        g.gradRadial(0.34f, 0.2f, 0.6f, lit(Pal.CYAN, 0.35f), dk(Pal.BLUE, 0.35f));
+        g.gradRadial(0.34f, 0.2f, 0.6f, lit(Pal.EMERALD, 0.45f), dk(Pal.NIGHT, 0.2f));
         dome(g, 0.44f, 0.58f, 0.38f, 0.43f, 0);
         g.gradOff();
         g.line(0.42f, 0.14f, 0.5f, 0.6f, 0.02f, Pal.a(Pal.INK, 0.45f));
         g.ellipse(0.3f, 0.25f, 0.14f, 0.06f, Pal.a(Pal.WHITE, 0.5f));
         g.ellipse(0.58f, 0.3f, 0.06f, 0.03f, Pal.a(Pal.WHITE, 0.3f));
-        g.rrect(0.04f, 0.52f, 0.8f, 0.1f, 0.05f, dk(Pal.BLUE, 0.65f));
+        g.rrect(0.04f, 0.52f, 0.8f, 0.1f, 0.05f, dk(Pal.NIGHT, 0.65f));
         g.circle(0.86f, 0.42f, 0.04f, Pal.ORANGE);
         g.circle(0.87f, 0.41f, 0.015f, Pal.CREAM);
         end(g);
@@ -629,7 +621,7 @@ final class Art {
     private void mushroom(Gfx g, int id, int s, int cap, int spots) {
         begin(g, id, 1f, 1.2f, s * 1.3f);
         g.rrect(0.37f, 0.5f, 0.26f, 0.7f, 0.1f, OUT);
-        g.gradLinear(0.39f, 0, 0.61f, 0, lit(Pal.CREAM, 0.2f), Pal.mix(Pal.CREAM, Pal.TAUPE, 0.5f));
+        g.gradLinear(0.39f, 0, 0.61f, 0, lit(Pal.CREAM, 0.2f), Pal.mix(Pal.CREAM, Pal.BARK, 0.5f));
         g.rrect(0.39f, 0.5f, 0.22f, 0.68f, 0.09f, 0);
         g.gradOff();
         dome(g, 0.5f, 0.62f, 0.45f, 0.5f, OUT);
@@ -637,7 +629,7 @@ final class Art {
         dome(g, 0.5f, 0.62f, 0.42f, 0.47f, 0);
         g.gradOff();
         g.ellipse(0.5f, 0.62f, 0.44f, 0.085f, OUT);
-        g.ellipse(0.5f, 0.615f, 0.41f, 0.065f, Pal.mix(Pal.CREAM, Pal.TAUPE, 0.3f));
+        g.ellipse(0.5f, 0.615f, 0.41f, 0.065f, Pal.mix(Pal.CREAM, Pal.BARK, 0.3f));
         g.ellipse(0.34f, 0.32f, 0.09f, 0.06f, spots);
         g.ellipse(0.6f, 0.26f, 0.07f, 0.05f, spots);
         g.ellipse(0.72f, 0.42f, 0.05f, 0.035f, spots);

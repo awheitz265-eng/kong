@@ -534,7 +534,7 @@ final class World {
     private void breakCog(int i) {
         con[i] = false;
         for (int k = 0; k < 7; k++) {
-            particle(cx[i], cy[i], (rnd.nextFloat() - 0.5f) * 5f, -rnd.nextFloat() * 4f, 0.5f, 0.09f, Pal.TAUPE, true);
+            particle(cx[i], cy[i], (rnd.nextFloat() - 0.5f) * 5f, -rnd.nextFloat() * 4f, 0.5f, 0.09f, Art.SHELL, true);
         }
         if (!attract && Math.abs(cy[i] - py) < 7f) snd.play(Synth.BREAK);
     }
@@ -592,7 +592,7 @@ final class World {
                 snd.play(Synth.STOMP);
                 host.haptic(1);
                 for (int k = 0; k < 10; k++) {
-                    particle(beX[i], by - 0.2f, (rnd.nextFloat() - 0.5f) * 5f, -rnd.nextFloat() * 4f, 0.5f, 0.07f, Pal.CYAN, true);
+                    particle(beX[i], by - 0.2f, (rnd.nextFloat() - 0.5f) * 5f, -rnd.nextFloat() * 4f, 0.5f, 0.07f, Pal.EMERALD, true);
                 }
             } else {
                 hit(false);
@@ -612,7 +612,7 @@ final class World {
                 if (Math.abs(px - v[0]) < 0.5f && py > v[1] - VENT_H && py - 0.84f < v[1]) { hit(false); return; }
                 if (rnd.nextFloat() < 0.6f) {
                     particle(v[0] + (rnd.nextFloat() - 0.5f) * 0.3f, v[1] - 0.6f, (rnd.nextFloat() - 0.5f) * 1.2f,
-                            -6f - rnd.nextFloat() * 3f, 0.4f, 0.13f, rnd.nextBoolean() ? Pal.CYAN : Pal.WHITE, true);
+                            -6f - rnd.nextFloat() * 3f, 0.4f, 0.13f, rnd.nextBoolean() ? Pal.SKY : Pal.WHITE, true);
                 }
             }
         }
@@ -630,7 +630,7 @@ final class World {
                 snd.play(Synth.GEM);
                 host.haptic(0);
                 for (int k = 0; k < 8; k++) {
-                    particle(g[0], g[1], (rnd.nextFloat() - 0.5f) * 4f, (rnd.nextFloat() - 0.7f) * 4f, 0.45f, 0.07f, Pal.CYAN, false);
+                    particle(g[0], g[1], (rnd.nextFloat() - 0.5f) * 4f, (rnd.nextFloat() - 0.7f) * 4f, 0.45f, 0.07f, Pal.SKY, false);
                 }
             }
         }
@@ -644,7 +644,7 @@ final class World {
                 snd.play(Synth.POWER);
                 host.haptic(1);
                 for (int k = 0; k < 14; k++) {
-                    particle(u[0], u[1], (rnd.nextFloat() - 0.5f) * 5f, (rnd.nextFloat() - 0.6f) * 5f, 0.6f, 0.08f, Pal.ORANGE, false);
+                    particle(u[0], u[1], (rnd.nextFloat() - 0.5f) * 5f, (rnd.nextFloat() - 0.6f) * 5f, 0.6f, 0.08f, Pal.PINK, false);
                 }
             }
         }
@@ -669,7 +669,7 @@ final class World {
             host.haptic(1);
             for (int k = 0; k < 36; k++) {
                 particle(lv.goalX, lv.goalY - 0.9f, (rnd.nextFloat() - 0.5f) * 8f, (rnd.nextFloat() - 0.7f) * 8f, 1.2f, 0.09f,
-                        k % 2 == 0 ? Pal.ORANGE : Pal.CREAM, true);
+                        k % 2 == 0 ? Pal.YELLOW : Pal.CREAM, true);
             }
         }
     }
@@ -742,7 +742,7 @@ final class World {
         ring(x);
         for (int k = 0; k < n; k++) {
             particle(x + (rnd.nextFloat() - 0.5f) * 0.4f, y, (rnd.nextFloat() - 0.5f) * 3.5f, -1.5f - rnd.nextFloat() * 4.5f, 0.55f, 0.07f,
-                    k % 3 == 0 ? Pal.WHITE : Pal.CYAN, true);
+                    k % 3 == 0 ? Pal.WHITE : Pal.SKY, true);
         }
     }
 

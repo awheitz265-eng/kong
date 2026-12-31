@@ -29,14 +29,14 @@ final class Draw {
         if (li == 0 || li == 5) {
             float sx = li == 0 ? vw * 0.27f : vw * 0.55f, sy = vh * (li == 0 ? 0.52f : 0.43f) + depth * 0.03f, sr = li == 0 ? 0.8f : 1f;
             g.glow(sx, sy, sr * 4f, Pal.a(Pal.CREAM, 0.55f));
-            g.circle(sx, sy, sr, li == 0 ? Pal.mix(Pal.CREAM, Pal.ORANGE, 0.15f) : Pal.WHITE);
+            g.circle(sx, sy, sr, li == 0 ? Pal.mix(Pal.CREAM, Pal.YELLOW, 0.4f) : Pal.WHITE);
         } else if (li <= 3) {
             float mx = li == 2 ? vw * 0.28f : vw * 0.73f, my = vh * (0.11f + li * 0.025f), mr = 0.62f;
             g.glow(mx, my, mr * 3.2f, Pal.a(Pal.CREAM, 0.4f));
             g.circle(mx, my, mr, Pal.CREAM);
-            g.circle(mx - 0.2f, my - 0.12f, 0.12f, Pal.a(Pal.TAUPE, 0.3f));
-            g.circle(mx + 0.18f, my + 0.2f, 0.16f, Pal.a(Pal.TAUPE, 0.25f));
-            g.circle(mx + 0.22f, my - 0.24f, 0.07f, Pal.a(Pal.TAUPE, 0.25f));
+            g.circle(mx - 0.2f, my - 0.12f, 0.12f, Pal.a(Pal.STONE, 0.3f));
+            g.circle(mx + 0.18f, my + 0.2f, 0.16f, Pal.a(Pal.STONE, 0.25f));
+            g.circle(mx + 0.22f, my - 0.24f, 0.07f, Pal.a(Pal.STONE, 0.25f));
         }
         // far mountains with their river, far jungle
         float rw = 17f, rh = 5.3f, ry = vh * 0.5f + depth * 0.05f;
@@ -107,7 +107,7 @@ final class Draw {
         g.translate(-camX, -camY);
         boolean riverSeen = camY + vh > river - 0.2f;
         if (riverSeen) {
-            g.vgrad(camX, river, vw, 4.5f, Pal.mix(art.pale, Pal.TEAL, 0.45f), Art.dk(Pal.BLUE, 0.55f));
+            g.vgrad(camX, river, vw, 4.5f, Pal.mix(art.pale, Pal.WATER, 0.5f), Art.dk(Pal.NIGHT, 0.45f));
             al(g, 0.5f);
             g.sprite(Art.SKY, camX, river, vw, 3.6f);
             al(g, 1f);
@@ -123,11 +123,11 @@ final class Draw {
             baseA = 1f;
             g.alpha(1f);
             g.restore();
-            g.vgrad(camX, river, vw, 4.5f, Pal.a(Art.dk(Pal.BLUE, 0.4f), 0.05f), Pal.a(Art.dk(Pal.BLUE, 0.7f), 0.9f));
+            g.vgrad(camX, river, vw, 4.5f, Pal.a(Art.dk(Pal.NIGHT, 0.3f), 0.05f), Pal.a(Art.dk(Pal.NIGHT, 0.6f), 0.9f));
         }
         layer(g, art, w, r0, r1, showPlayer, false);
         if (riverSeen) {
-            g.rect(camX, river - 0.01f, vw, 0.1f, Pal.a(Art.lit(Pal.CYAN, 0.5f), 0.4f));
+            g.rect(camX, river - 0.01f, vw, 0.1f, Pal.a(Art.lit(Pal.SKY, 0.5f), 0.4f));
             g.rect(camX, river - 0.01f, vw, 0.025f, Pal.a(Pal.WHITE, 0.55f));
             for (int k = 0; k < 9; k++) {
                 float y = river + 0.2f + k * 0.3f;
@@ -180,7 +180,7 @@ final class Draw {
             float bx = fm(hash(i + 90) * 60f + t * (0.5f + hash(i + 7) * 0.5f) + (float) Math.sin(t * 0.9f + i * 2f) * 0.8f - camX * 0.9f, vw + 3f) - 1.5f;
             float by = fm(hash(i + 120) * 40f + (float) Math.sin(t * 1.3f + i * 1.1f) * 0.9f - camY * 0.9f, vh + 3f) - 1.5f;
             float flap = Math.abs((float) Math.sin(t * 9f + i * 1.3f));
-            int c = i % 2 == 0 ? Pal.ORANGE : Pal.mix(Pal.CYAN, Pal.WHITE, 0.3f);
+            int c = i % 3 == 0 ? Pal.YELLOW : i % 3 == 1 ? 0xFF3D8BFF : Pal.PINK;
             g.save();
             g.translate(bx, by);
             g.rotate(-12f);
@@ -197,7 +197,7 @@ final class Draw {
             float x = fm(hash(i) * 40f + (float) Math.sin(t * 0.3f + i) * 1.5f - camX * 1.1f, vw + 2f) - 1f;
             float y = fm(hash(i + 50) * 30f + (float) Math.cos(t * 0.25f + i * 2f) * 1.2f - camY * 1.1f, vh + 2f) - 1f;
             float a = 0.25f + 0.75f * Math.max(0f, (float) Math.sin(t * 2f + i * 1.7f));
-            g.glow(x, y, 0.3f, Pal.a(i % 3 == 0 ? Pal.ORANGE : Pal.CREAM, 0.55f * a));
+            g.glow(x, y, 0.3f, Pal.a(i % 3 == 0 ? Pal.YELLOW : 0xFFD8FF8A, 0.6f * a));
             g.circle(x, y, 0.035f, Pal.a(Pal.WHITE, a));
         }
         g.sprite(Art.VIGN, -vw * 0.12f, -vh * 0.12f, vw * 1.24f, vh * 1.24f);
@@ -205,7 +205,7 @@ final class Draw {
 
     private static void waterfall(Gfx g, float x, float vw, float vh, float t, int k) {
         if (x < -3f || x > vw + 1f) return;
-        g.vgrad(x, 0, 1.7f, vh, Pal.a(Pal.WHITE, 0.5f), Pal.a(Pal.CYAN, 0.32f));
+        g.vgrad(x, 0, 1.7f, vh, Pal.a(Pal.WHITE, 0.5f), Pal.a(Pal.SKY, 0.32f));
         g.rect(x + 0.1f, 0, 0.3f, vh, Pal.a(Pal.WHITE, 0.25f));
         for (int i = 0; i < 12; i++) {
             float y = fm(i * 1.9f + t * (8f + hash(i + k) * 4f), vh + 2f) - 1.5f;
@@ -270,7 +270,7 @@ final class Draw {
         for (int i = 0; i < w.checkLit.length; i++) {
             float[] c = lv.checks.get(i);
             boolean lit = w.checkLit[i];
-            if (lit) g.glow(c[0], c[1] - 0.8f, 2.1f + 0.12f * (float) Math.sin(t * 6f), Pal.a(Pal.CYAN, 0.5f));
+            if (lit) g.glow(c[0], c[1] - 0.8f, 2.1f + 0.12f * (float) Math.sin(t * 6f), Pal.a(Pal.GLOW, 0.5f));
             g.save();
             g.translate(c[0], c[1]);
             art.pivot(g, lit ? Art.SHROOM_ON : Art.SHROOM_OFF);
@@ -286,7 +286,7 @@ final class Draw {
             else if (st == 2) { sx = 1.1f; sy = 0.88f; }
             if (st == 2) {
                 float wob = 0.05f * (float) Math.sin(t * 40f + i);
-                g.vgrad(v[0] - 0.3f + wob, v[1] - World.VENT_H, 0.6f, World.VENT_H - 0.6f, Pal.a(Pal.WHITE, 0f), Pal.a(Pal.CYAN, 0.8f));
+                g.vgrad(v[0] - 0.3f + wob, v[1] - World.VENT_H, 0.6f, World.VENT_H - 0.6f, Pal.a(Pal.WHITE, 0f), Pal.a(Pal.SKY, 0.8f));
                 g.vgrad(v[0] - 0.13f - wob, v[1] - World.VENT_H * 0.85f, 0.26f, World.VENT_H * 0.85f - 0.6f, Pal.a(Pal.WHITE, 0f), Pal.a(Pal.WHITE, 0.9f));
                 g.glow(v[0], v[1] - World.VENT_H + 0.2f, 0.8f, Pal.a(Pal.WHITE, 0.5f));
             }
@@ -301,13 +301,13 @@ final class Draw {
             if (w.gemGot[i]) continue;
             float[] q = lv.gems.get(i);
             float y = q[1] - 0.05f + 0.07f * (float) Math.sin(t * 3f + i);
-            g.glow(q[0], y, 0.75f, Pal.a(Pal.CYAN, 0.45f));
+            g.glow(q[0], y, 0.75f, Pal.a(Pal.SKY, 0.45f));
             art.centre(g, Art.DROP, q[0], y);
         }
         for (int i = 0; i < w.unruhGot.length; i++) {
             if (w.unruhGot[i]) continue;
             float[] u = lv.unruhs.get(i);
-            g.glow(u[0], u[1] - 0.1f, 1.25f, Pal.a(Pal.ORANGE, 0.5f));
+            g.glow(u[0], u[1] - 0.1f, 1.25f, Pal.a(Pal.PINK, 0.5f));
             art.centre(g, Art.ORCHID, u[0], u[1] + 0.02f);
             hummingbird(g, u[0] + 0.62f + 0.1f * (float) Math.sin(t * 2f), u[1] - 0.35f + 0.07f * (float) Math.sin(t * 3.1f), t);
         }
@@ -358,7 +358,7 @@ final class Draw {
             if (!w.con[i]) continue;
             float r = w.crad[i], k = r / 0.42f;
             if (w.cground[i]) g.ellipse(w.cx[i], w.crow[i] + 0.02f, r * 0.95f, 0.06f, Pal.a(Pal.INK, 0.3f * baseA));
-            if (w.cfast[i]) g.glow(w.cx[i], w.cy[i], r * 2.4f, Pal.a(Pal.ORANGE, 0.4f));
+            if (w.cfast[i]) g.glow(w.cx[i], w.cy[i], r * 2.4f, Pal.a(Pal.RED, 0.45f));
             g.save();
             g.translate(w.cx[i], w.cy[i]);
             g.rotate(w.crot[i]);
@@ -403,12 +403,12 @@ final class Draw {
     private static void hummingbird(Gfx g, float x, float y, float t) {
         float flap = (float) Math.sin(t * 46f);
         g.line(x - 0.02f, y - 0.02f, x - 0.1f - 0.05f * flap, y - 0.2f * flap - 0.04f, 0.05f, Pal.a(Pal.WHITE, 0.6f * baseA));
-        g.ellipse(x, y, 0.1f, 0.06f, Pal.CYAN);
+        g.ellipse(x, y, 0.1f, 0.06f, Pal.EMERALD);
         g.ellipse(x + 0.01f, y + 0.02f, 0.06f, 0.035f, Pal.CREAM);
-        g.circle(x - 0.09f, y - 0.04f, 0.048f, Pal.TEAL);
+        g.circle(x - 0.09f, y - 0.04f, 0.048f, 0xFF3D8BFF);
         g.line(x - 0.12f, y - 0.04f, x - 0.26f, y - 0.01f, 0.018f, Pal.INK);
         g.circle(x - 0.1f, y - 0.05f, 0.012f, Pal.INK);
-        g.line(x + 0.08f, y, x + 0.2f, y + 0.05f, 0.035f, Pal.TEAL);
+        g.line(x + 0.08f, y, x + 0.2f, y + 0.05f, 0.035f, Pal.EMERALD);
     }
 
     private static void spawners(Gfx g, Art art, World w) {
@@ -429,7 +429,7 @@ final class Draw {
     private static void goal(Gfx g, Art art, World w) {
         float x = w.lv.goalX, y = w.lv.goalY, t = w.time;
         float open = w.won ? Math.min(1f, w.winT * 1.1f) : 0.1f + 0.04f * (float) Math.sin(t * 2f);
-        g.glow(x, y - 1f, 2.2f + open * 1.8f, Pal.a(Pal.ORANGE, 0.3f + open * 0.35f));
+        g.glow(x, y - 1f, 2.2f + open * 1.8f, Pal.a(Pal.YELLOW, 0.3f + open * 0.35f));
         g.line(x, y, x, y - 0.5f, 0.12f, Art.dk(Art.MOSS, 0.5f));
         for (int s = -1; s <= 1; s += 2) {
             g.save();

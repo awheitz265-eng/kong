@@ -387,7 +387,7 @@ public final class Game {
         art.ensure(g, scale, shown.lv.index);
         g.alpha(1f);
         g.gradOff();
-        if (playH < h - 1f) g.vgrad(0, playH, w, h - playH, Pal.mix(Pal.BLUE, Pal.INK, 0.55f), Pal.INK);
+        if (playH < h - 1f) g.vgrad(0, playH, w, h - playH, Pal.mix(Pal.DEEP, Pal.INK, 0.45f), Pal.INK);
         float shakeX = 0, shakeY = 0;
         if (shown.shake > 0) {
             shakeX = (float) Math.sin(time * 91f) * shown.shake * 0.12f;
@@ -405,7 +405,7 @@ public final class Game {
         }
         if (world != null) {
             if (world.slowBlend > 0.01f) {
-                g.rect(0, 0, w, playH, Pal.a(Pal.CYAN, 0.12f * world.slowBlend));
+                g.rect(0, 0, w, playH, Pal.a(Pal.SKY, 0.14f * world.slowBlend));
                 float bar = 10f * dp * world.slowBlend;
                 g.rect(0, 0, w, bar, Pal.a(Pal.INK, 0.5f));
                 g.rect(0, playH - bar, w, bar, Pal.a(Pal.INK, 0.5f));
@@ -438,7 +438,7 @@ public final class Game {
         g.vgrad(0, 0, w, hudY + 30f * dp, Pal.a(Pal.INK, 0.7f), Pal.a(Pal.INK, 0f));
         if (world.score != scoreShown) { scoreShown = world.score; scoreText = String.valueOf(scoreShown); }
         g.text(scoreText, left, hudY, 28f * dp, Pal.WHITE, 0, true);
-        g.text(world.lv.name, left, hudY + 19f * dp, 13f * dp, Pal.CYAN, 0, false);
+        g.text(world.lv.name, left, hudY + 19f * dp, 13f * dp, Pal.LIME, 0, false);
         // lives as paw prints
         float lx = pauseX - pauseR - 26f * dp;
         for (int i = 0; i < Math.max(3, world.lives); i++) {
@@ -452,8 +452,8 @@ public final class Game {
             g.circle(x + 2.2f * dp, y - 7.5f * dp, 2.7f * dp, c);
             g.circle(x + 6.5f * dp, y - 4.5f * dp, 2.7f * dp, c);
         }
-        g.circle(pauseX, pauseY, pauseR, Pal.a(Pal.SLATE, 0.8f));
-        g.ring(pauseX, pauseY, pauseR, 1.5f * dp, Pal.a(Pal.CYAN, 0.7f));
+        g.circle(pauseX, pauseY, pauseR, Pal.a(Pal.mix(Pal.DEEP, Pal.INK, 0.4f), 0.8f));
+        g.ring(pauseX, pauseY, pauseR, 1.5f * dp, Pal.a(Pal.LIME, 0.7f));
         g.rrect(pauseX - 6f * dp, pauseY - 7f * dp, 4f * dp, 14f * dp, 1.5f * dp, Pal.WHITE);
         g.rrect(pauseX + 2f * dp, pauseY - 7f * dp, 4f * dp, 14f * dp, 1.5f * dp, Pal.WHITE);
     }
@@ -463,7 +463,7 @@ public final class Game {
         float cy = playH * 0.3f;
         g.alpha(a);
         g.rect(0, cy - 44f * dp, w, 76f * dp, Pal.a(Pal.INK, 0.62f));
-        g.text("ETAGE " + (levelIdx + 1) + " VON " + levels.length, w / 2f, cy - 16f * dp, 13f * dp, Pal.CYAN, 1, true);
+        g.text("ETAGE " + (levelIdx + 1) + " VON " + levels.length, w / 2f, cy - 16f * dp, 13f * dp, Pal.LIME, 1, true);
         g.text(world.lv.name, w / 2f, cy + 16f * dp, 30f * dp, Pal.WHITE, 1, true);
         g.alpha(1f);
     }
@@ -472,17 +472,17 @@ public final class Game {
         float ox = padHeld ? padOX : padX, oy = padHeld ? padOY : padY;
         float base = (mode == M_OVERLAY ? 0.5f : 0.85f) * alpha;
         g.alpha(base);
-        g.circle(ox, oy, padR, Pal.a(Pal.SLATE, 0.75f));
-        g.ring(ox, oy, padR, 2f * dp, Pal.a(Pal.CYAN, 0.8f));
+        g.circle(ox, oy, padR, Pal.a(Pal.mix(Pal.DEEP, Pal.INK, 0.4f), 0.75f));
+        g.ring(ox, oy, padR, 2f * dp, Pal.a(Pal.LIME, 0.8f));
         arrow(g, ox - padR * 0.6f, oy, 180, in.left);
         arrow(g, ox + padR * 0.6f, oy, 0, in.right);
         arrow(g, ox, oy - padR * 0.6f, 270, in.up);
         arrow(g, ox, oy + padR * 0.6f, 90, in.down);
         if (padHeld) {
             float d = (float) Math.sqrt(padDX * padDX + padDY * padDY), k = d > padR * 0.55f ? padR * 0.55f / d : 1f;
-            g.circle(ox + padDX * k, oy + padDY * k, padR * 0.3f, Pal.a(Pal.CYAN, 0.75f));
+            g.circle(ox + padDX * k, oy + padDY * k, padR * 0.3f, Pal.a(Pal.LIME, 0.75f));
         } else {
-            g.circle(ox, oy, padR * 0.22f, Pal.a(Pal.CYAN, 0.35f));
+            g.circle(ox, oy, padR * 0.22f, Pal.a(Pal.LIME, 0.35f));
         }
         // jump
         g.circle(jumpX, jumpY, jumpR, touchJump ? Pal.ORANGE : Pal.a(Pal.ORANGE, 0.82f));
@@ -494,9 +494,9 @@ public final class Game {
         // slow motion with charge ring
         float charge = world != null ? world.slow : 0f;
         boolean ready = charge >= 0.2f, on = world != null && world.slowOn;
-        g.circle(slowX, slowY, slowR, on ? Pal.CYAN : Pal.a(Pal.SLATE, 0.85f));
-        g.ring(slowX, slowY, slowR, 2f * dp, Pal.a(Pal.TAUPE, 0.8f));
-        if (charge > 0.005f) g.arc(slowX, slowY, slowR, -90, 360f * charge, 4f * dp, ready ? Pal.CYAN : Pal.a(Pal.CYAN, 0.5f));
+        g.circle(slowX, slowY, slowR, on ? Pal.SKY : Pal.a(Pal.mix(Pal.DEEP, Pal.INK, 0.4f), 0.85f));
+        g.ring(slowX, slowY, slowR, 2f * dp, Pal.a(Pal.BARK, 0.8f));
+        if (charge > 0.005f) g.arc(slowX, slowY, slowR, -90, 360f * charge, 4f * dp, ready ? Pal.LIME : Pal.a(Pal.LIME, 0.5f));
         int ic = on ? Pal.INK : ready ? Pal.WHITE : Pal.a(Pal.WHITE, 0.4f);
         g.ring(slowX, slowY, slowR * 0.42f, 2f * dp, ic);
         g.line(slowX, slowY, slowX, slowY - slowR * 0.28f, 2f * dp, ic);
@@ -527,8 +527,8 @@ public final class Game {
                 float ty = areaH * 0.36f;
                 float big = Math.min(74f * dp, w * 0.2f);
                 float fig = big * 2.3f;
-                g.glow(cx, ty - big * 1.75f, fig * 0.95f, Pal.a(Pal.ORANGE, 0.4f));
-                g.circle(cx, ty - big * 1.75f, fig * 0.52f, Pal.a(Pal.BLUE, 0.85f));
+                g.glow(cx, ty - big * 1.75f, fig * 0.95f, Pal.a(Pal.YELLOW, 0.4f));
+                g.circle(cx, ty - big * 1.75f, fig * 0.52f, Pal.a(Pal.LEAF, 0.9f));
                 g.ring(cx, ty - big * 1.75f, fig * 0.52f, 3f * dp, Pal.a(Pal.CREAM, 0.8f));
                 g.save();
                 g.translate(cx + fig * 0.04f, ty - big * 1.75f + fig * 0.44f);
@@ -537,36 +537,36 @@ public final class Game {
                 g.restore();
                 g.alpha(a);
                 g.text("NURI", cx, ty, big, Pal.WHITE, 1, true);
-                g.text("Aufstieg ins Kronendach", cx, ty + big * 0.42f, big * 0.26f, Pal.CYAN, 1, false);
+                g.text("Aufstieg ins Kronendach", cx, ty + big * 0.42f, big * 0.26f, Pal.LIME, 1, false);
                 String l1 = "Die Nacht will nicht enden. Klettere durch sechs Etagen";
                 float ts = Math.min(15f * dp, 15f * dp * (w * 0.86f) / g.textWidth(l1, 15f * dp, false));
                 g.text(l1, cx, areaH * 0.53f, ts, Pal.CREAM, 1, false);
                 g.text("des Urwaldriesen und wecke die Sonnenbl\u00fcte.", cx, areaH * 0.53f + ts * 1.45f, ts, Pal.CREAM, 1, false);
-                if (best > 0) g.text("Rekord  " + best, cx, areaH * 0.62f, 16f * dp, Pal.ORANGE, 1, true);
+                if (best > 0) g.text("Rekord  " + best, cx, areaH * 0.62f, 16f * dp, Pal.YELLOW, 1, true);
                 break;
             }
             case S_PAUSE:
                 g.text("Pause", cx, areaH * 0.3f, 44f * dp, Pal.WHITE, 1, true);
-                g.text(world.lv.name + "  \u00b7  " + world.score + " Punkte", cx, areaH * 0.3f + 30f * dp, 15f * dp, Pal.CYAN, 1, false);
+                g.text(world.lv.name + "  \u00b7  " + world.score + " Punkte", cx, areaH * 0.3f + 30f * dp, 15f * dp, Pal.LIME, 1, false);
                 break;
             case S_CLEAR:
                 g.text("Etage geschafft!", cx, areaH * 0.3f, 34f * dp, Pal.WHITE, 1, true);
-                g.text(world.lv.name, cx, areaH * 0.3f + 28f * dp, 15f * dp, Pal.CYAN, 1, false);
+                g.text(world.lv.name, cx, areaH * 0.3f + 28f * dp, 15f * dp, Pal.LIME, 1, false);
                 g.text("Tautropfen  " + tallyGems + " / " + world.gemsTotal, cx, areaH * 0.45f, 18f * dp, Pal.CREAM, 1, false);
                 g.text("Bonus  +" + tallyBonus, cx, areaH * 0.45f + 28f * dp, 18f * dp, Pal.CREAM, 1, false);
-                g.text(world.score + " Punkte", cx, areaH * 0.45f + 66f * dp, 26f * dp, Pal.ORANGE, 1, true);
+                g.text(world.score + " Punkte", cx, areaH * 0.45f + 66f * dp, 26f * dp, Pal.YELLOW, 1, true);
                 break;
             case S_OVER:
                 g.text("Die Nacht bleibt", cx, areaH * 0.3f, 34f * dp, Pal.WHITE, 1, true);
-                g.text("Etage " + (levelIdx + 1) + "  \u00b7  " + world.lv.name, cx, areaH * 0.3f + 28f * dp, 15f * dp, Pal.CYAN, 1, false);
-                g.text(world.score + " Punkte", cx, areaH * 0.45f, 28f * dp, Pal.ORANGE, 1, true);
+                g.text("Etage " + (levelIdx + 1) + "  \u00b7  " + world.lv.name, cx, areaH * 0.3f + 28f * dp, 15f * dp, Pal.LIME, 1, false);
+                g.text(world.score + " Punkte", cx, areaH * 0.45f, 28f * dp, Pal.YELLOW, 1, true);
                 g.text(newBest ? "Neuer Rekord!" : "Rekord  " + best, cx, areaH * 0.45f + 30f * dp, 16f * dp, Pal.CREAM, 1, false);
                 break;
             case S_END: {
                 // sunrise over the canopy
                 float cy = areaH * 0.3f, r = Math.min(areaH * 0.11f, w * 0.16f);
                 float rise = Math.min(1f, stateT * 0.5f);
-                g.glow(cx, cy, r * 4.5f * rise, Pal.a(Pal.ORANGE, 0.5f));
+                g.glow(cx, cy, r * 4.5f * rise, Pal.a(Pal.YELLOW, 0.5f));
                 g.glow(cx, cy, r * 2.6f, Pal.a(Pal.CREAM, 0.8f * rise));
                 for (int k = 0; k < 12; k++) {
                     double an = k * Math.PI / 6 + stateT * 0.25;
@@ -574,19 +574,20 @@ public final class Game {
                             cx + (float) Math.cos(an) * r * (1.7f + 0.2f * (k & 1)), cy + (float) Math.sin(an) * r * (1.7f + 0.2f * (k & 1)), r * 0.09f, Pal.a(Pal.CREAM, 0.8f * rise));
                 }
                 g.circle(cx, cy, r, Pal.CREAM);
-                g.circle(cx, cy, r * 0.86f, Pal.mix(Pal.ORANGE, Pal.CREAM, 0.55f));
+                g.circle(cx, cy, r * 0.86f, Pal.mix(Pal.YELLOW, Pal.CREAM, 0.4f));
                 g.alpha(a);
                 g.text("Die Sonne geht auf!", cx, areaH * 0.5f, 34f * dp, Pal.WHITE, 1, true);
-                g.text(world.score + " Punkte" + (newBest ? "  \u00b7  neuer Rekord" : ""), cx, areaH * 0.5f + 34f * dp, 20f * dp, Pal.ORANGE, 1, true);
-                g.text("Runde " + (loop + 1) + " geschafft", cx, areaH * 0.5f + 60f * dp, 14f * dp, Pal.CYAN, 1, false);
+                g.text(world.score + " Punkte" + (newBest ? "  \u00b7  neuer Rekord" : ""), cx, areaH * 0.5f + 34f * dp, 20f * dp, Pal.YELLOW, 1, true);
+                g.text("Runde " + (loop + 1) + " geschafft", cx, areaH * 0.5f + 60f * dp, 14f * dp, Pal.LIME, 1, false);
                 break;
             }
             default: break;
         }
         for (int i = 0; i < bcount; i++) {
             boolean primary = i == 0;
-            g.rrect(bx[i], by[i], bw[i], bh[i], bh[i] * 0.5f, primary ? Pal.ORANGE : Pal.a(Pal.SLATE, 0.95f));
-            if (!primary) g.rrect(bx[i], by[i], bw[i], 2f * dp, 1f, Pal.a(Pal.CYAN, 0.0f));
+            g.rrect(bx[i], by[i], bw[i], bh[i], bh[i] * 0.5f, primary ? Pal.LEAF : Pal.a(Pal.mix(Pal.DEEP, Pal.INK, 0.3f), 0.95f));
+            if (primary) g.rrect(bx[i] + 3f * dp, by[i] + 3f * dp, bw[i] - 6f * dp, bh[i] * 0.42f, bh[i] * 0.4f, Pal.a(Pal.LIME, 0.28f));
+            if (!primary) g.rrect(bx[i], by[i], bw[i], 2f * dp, 1f, Pal.a(Pal.LIME, 0.0f));
             g.text(blabel[i], bx[i] + bw[i] / 2f, by[i] + bh[i] * 0.5f + 6.5f * dp, 18f * dp, Pal.WHITE, 1, true);
         }
         g.alpha(1f);
